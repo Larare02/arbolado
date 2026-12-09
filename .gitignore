@@ -1,0 +1,15 @@
+# datos pesados
+*.csv
+*.tif
+*.tiff
+*.shp
+*.dbf
+*.shx
+*.prj
+*.gpkg
+*.zip
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log

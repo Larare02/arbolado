@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIG Arbolado Bucaramanga | Antes–Después</title>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Control de capas extra (opcional, ya venimos con basemaps en JS) -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>SIG Arbolado Bucaramanga</strong>
+      <span>Impacto espacial por remoción · buffer antes–después</span>
+    </div>
+    <div class="meta">PostGIS · GeoServer · Leaflet</div>
+  </header>
+
+  <div class="layout">
+    <!-- Panel lateral -->
+    <aside class="panel">
+      <section>
+        <h2>Mapa base</h2>
+        <label class="field">
+          <span>Seleccionar fondo</span>
+          <select id="basemapSelect">
+            <option value="osm">OpenStreetMap</option>
+            <option value="carto_light">Carto Light</option>
+            <option value="carto_dark">Carto Dark</option>
+            <option value="esri_imagery">Esri Imágenes</option>
+            <option value="esri_topo">Esri Topográfico</option>
+            <option value="esri_streets">Esri Streets</option>
+            <option value="opentopo">OpenTopoMap</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Consulta de buffer</h2>
+        <p class="hint">
+          Haz clic en el mapa para fijar el centro de la obra.
+          El análisis completo corre en PostGIS; aquí se visualiza el área.
+        </p>
+
+        <label class="field">
+          <span>Radio del buffer</span>
+          <div class="row">
+            <input id="bufferValue" type="number" min="1" step="1" value="50" />
+            <select id="bufferUnit">
+              <option value="m">metros</option>
+              <option value="ha">hectáreas (radio equiv.)</option>
+            </select>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Coordenadas del centro (WGS84)</span>
+          <input id="centerCoords" type="text" readonly placeholder="Clic en el mapa…" />
+        </label>
+
+        <div class="actions">
+          <button id="btnBuffer" type="button">Dibujar buffer</button>
+          <button id="btnClear" type="button" class="secondary">Limpiar</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Capas</h2>
+        <label class="check">
+          <input type="checkbox" id="chkArboles" checked />
+          Arbolado (muestra GeoJSON)
+        </label>
+        <label class="check">
+          <input type="checkbox" id="chkBuffer" checked />
+          Buffer de análisis
+        </label>
+      </section>
+
+      <section class="foot">
+        <small>
+          Proyecto académico · Universidad del Valle · 2026<br />
+          Datos: censo arbóreo Bucaramanga 2018
+        </small>
+      </section>
+    </aside>
+
+    <!-- Mapa -->
+    <main id="map"></main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
