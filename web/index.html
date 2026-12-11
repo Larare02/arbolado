@@ -4,16 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIG Arbolado Bucaramanga | Antes–Después</title>
-
-  <!-- Leaflet -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-
-  <!-- Control de capas extra (opcional, ya venimos con basemaps en JS) -->
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -22,11 +18,10 @@
       <strong>SIG Arbolado Bucaramanga</strong>
       <span>Impacto espacial por remoción · buffer antes–después</span>
     </div>
-    <div class="meta">PostGIS · GeoServer · Leaflet</div>
+    <div class="meta">PostGIS · QGIS · Leaflet · 2026</div>
   </header>
 
   <div class="layout">
-    <!-- Panel lateral -->
     <aside class="panel">
       <section>
         <h2>Mapa base</h2>
@@ -34,11 +29,11 @@
           <span>Seleccionar fondo</span>
           <select id="basemapSelect">
             <option value="osm">OpenStreetMap</option>
-            <option value="carto_light">Carto Light</option>
-            <option value="carto_dark">Carto Dark</option>
+            <option value="hot">OSM Humanitarian</option>
+            <option value="cyclosm">CyclOSM</option>
+            <option value="esri_streets">Esri Streets</option>
             <option value="esri_imagery">Esri Imágenes</option>
             <option value="esri_topo">Esri Topográfico</option>
-            <option value="esri_streets">Esri Streets</option>
             <option value="opentopo">OpenTopoMap</option>
           </select>
         </label>
@@ -47,10 +42,8 @@
       <section>
         <h2>Consulta de buffer</h2>
         <p class="hint">
-          Haz clic en el mapa para fijar el centro de la obra.
-          El análisis completo corre en PostGIS; aquí se visualiza el área.
+          Clic en el mapa = centro de obra. Luego define el radio y dibuja el buffer.
         </p>
-
         <label class="field">
           <span>Radio del buffer</span>
           <div class="row">
@@ -61,12 +54,10 @@
             </select>
           </div>
         </label>
-
         <label class="field">
-          <span>Coordenadas del centro (WGS84)</span>
+          <span>Centro (WGS84)</span>
           <input id="centerCoords" type="text" readonly placeholder="Clic en el mapa…" />
         </label>
-
         <div class="actions">
           <button id="btnBuffer" type="button">Dibujar buffer</button>
           <button id="btnClear" type="button" class="secondary">Limpiar</button>
@@ -74,26 +65,50 @@
       </section>
 
       <section>
+        <h2>Antes / Después</h2>
+        <div class="cards">
+          <div class="card">
+            <div class="card-label">Antes</div>
+            <div id="statAntes" class="card-value">—</div>
+          </div>
+          <div class="card after">
+            <div class="card-label">Después (sin árboles del buffer)</div>
+            <div id="statDespues" class="card-value">—</div>
+          </div>
+        </div>
+        <div id="statDelta" class="delta">Δ: —</div>
+        <p class="hint">
+          Escenario demo: remoción de <strong>todos</strong> los árboles dentro del buffer.
+          El cálculo oficial reproducible está en PostGIS.
+        </p>
+      </section>
+
+      <section>
+        <h2>Ranking (mayor copa)</h2>
+        <ol id="rankingList" class="ranking"></ol>
+      </section>
+
+      <section>
         <h2>Capas</h2>
-        <label class="check">
-          <input type="checkbox" id="chkArboles" checked />
-          Arbolado (muestra GeoJSON)
-        </label>
-        <label class="check">
-          <input type="checkbox" id="chkBuffer" checked />
-          Buffer de análisis
-        </label>
+        <label class="check"><input type="checkbox" id="chkArboles" checked /> Arbolado (muestra)</label>
+        <label class="check"><input type="checkbox" id="chkBuffer" checked /> Buffer</label>
+      </section>
+
+      <section>
+        <h2>Descargas</h2>
+        <div class="actions-col">
+          <button id="btnCsv" type="button" class="secondary">Descargar CSV del buffer</button>
+        </div>
       </section>
 
       <section class="foot">
         <small>
-          Proyecto académico · Universidad del Valle · 2026<br />
-          Datos: censo arbóreo Bucaramanga 2018
+          Proxy de sombra: área de copa (m²) a partir de diam_copa.<br />
+          Censo Bucaramanga 2018 · Proyecto académico Univalle
         </small>
       </section>
     </aside>
 
-    <!-- Mapa -->
     <main id="map"></main>
   </div>
 
