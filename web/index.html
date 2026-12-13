@@ -2,121 +2,215 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIG Arbolado Bucaramanga | Antes–Después</title>
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin=""
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Canopy Impact · SIG Arbolado</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <strong>SIG Arbolado Bucaramanga</strong>
-      <span>Impacto espacial por remoción · buffer antes–después</span>
+  <!-- PORTADA -->
+  <div id="loginGate" class="gate">
+    <div class="gate-visual">
+      <div class="gate-orb gate-orb-a"></div>
+      <div class="gate-orb gate-orb-b"></div>
+      <div class="gate-grid"></div>
+      <div class="gate-copy">
+        <p class="gate-kicker">Universidad del Valle · EICG</p>
+        <h2>Mide lo que la ciudad pierde<br />cuando cae un árbol.</h2>
+        <p>Buffer espacial · cobertura de copa · escenarios de remoción · listo para obra vial y gestión urbana.</p>
+      </div>
     </div>
-    <div class="meta">PostGIS · QGIS · Leaflet · 2026</div>
-  </header>
 
-  <div class="layout">
-    <aside class="panel">
-      <section>
-        <h2>Mapa base</h2>
-        <label class="field">
-          <span>Seleccionar fondo</span>
-          <select id="basemapSelect">
-            <option value="osm">OpenStreetMap</option>
-            <option value="hot">OSM Humanitarian</option>
-            <option value="cyclosm">CyclOSM</option>
-            <option value="esri_streets">Esri Streets</option>
-            <option value="esri_imagery">Esri Imágenes</option>
-            <option value="esri_topo">Esri Topográfico</option>
-            <option value="opentopo">OpenTopoMap</option>
-          </select>
-        </label>
-      </section>
+    <div class="gate-card">
+      <div class="gate-card-top">
+        <div class="gate-logo">UV</div>
+        <select id="langSelectGate" class="lang-select" title="Language"></select>
+      </div>
+      <h1 data-i18n="login_title">Canopy Impact</h1>
+      <p class="gate-sub" data-i18n="login_sub">Simulación espacial del impacto por remoción de arbolado</p>
 
-      <section>
-        <h2>Consulta de buffer</h2>
-        <p class="hint">
-          Clic en el mapa = centro de obra. Luego define el radio y dibuja el buffer.
-        </p>
-        <label class="field">
-          <span>Radio del buffer</span>
-          <div class="row">
-            <input id="bufferValue" type="number" min="1" step="1" value="50" />
-            <select id="bufferUnit">
-              <option value="m">metros</option>
-              <option value="ha">hectáreas (radio equiv.)</option>
-            </select>
-          </div>
-        </label>
-        <label class="field">
-          <span>Centro (WGS84)</span>
-          <input id="centerCoords" type="text" readonly placeholder="Clic en el mapa…" />
-        </label>
-        <div class="actions">
-          <button id="btnBuffer" type="button">Dibujar buffer</button>
-          <button id="btnClear" type="button" class="secondary">Limpiar</button>
-        </div>
-      </section>
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="tab active" data-i18n="tab_login">Iniciar sesión</button>
+        <button type="button" id="tabRegister" class="tab" data-i18n="tab_register">Crear cuenta</button>
+      </div>
 
-      <section>
-        <h2>Antes / Después</h2>
-        <div class="cards">
-          <div class="card">
-            <div class="card-label">Antes</div>
-            <div id="statAntes" class="card-value">—</div>
-          </div>
-          <div class="card after">
-            <div class="card-label">Después (sin árboles del buffer)</div>
-            <div id="statDespues" class="card-value">—</div>
-          </div>
-        </div>
-        <div id="statDelta" class="delta">Δ: —</div>
-        <p class="hint">
-          Escenario demo: remoción de <strong>todos</strong> los árboles dentro del buffer.
-          El cálculo oficial reproducible está en PostGIS.
-        </p>
-      </section>
+      <div id="formLogin" class="auth-form">
+        <label class="field"><span data-i18n="user">Usuario o correo</span>
+          <input id="loginUser" type="text" autocomplete="username" /></label>
+        <label class="field"><span data-i18n="pass">Contraseña</span>
+          <input id="loginPass" type="password" autocomplete="current-password" /></label>
+        <button id="btnLogin" type="button" class="full" data-i18n="enter">Entrar</button>
+      </div>
 
-      <section>
-        <h2>Ranking (mayor copa)</h2>
-        <ol id="rankingList" class="ranking"></ol>
-      </section>
+      <div id="formRegister" class="auth-form hidden">
+        <label class="field"><span data-i18n="name">Nombre</span>
+          <input id="regName" type="text" autocomplete="name" /></label>
+        <label class="field"><span data-i18n="user">Usuario o correo</span>
+          <input id="regUser" type="text" autocomplete="username" /></label>
+        <label class="field"><span data-i18n="pass">Contraseña</span>
+          <input id="regPass" type="password" autocomplete="new-password" /></label>
+        <label class="field"><span data-i18n="pass2">Repetir contraseña</span>
+          <input id="regPass2" type="password" autocomplete="new-password" /></label>
+        <button id="btnRegister" type="button" class="full" data-i18n="create">Crear cuenta</button>
+      </div>
 
-      <section>
-        <h2>Capas</h2>
-        <label class="check"><input type="checkbox" id="chkArboles" checked /> Arbolado (muestra)</label>
-        <label class="check"><input type="checkbox" id="chkBuffer" checked /> Buffer</label>
-      </section>
-
-      <section>
-        <h2>Descargas</h2>
-        <div class="actions-col">
-          <button id="btnCsv" type="button" class="secondary">Descargar CSV del buffer</button>
-        </div>
-      </section>
-
-      <section class="foot">
-        <small>
-          Proxy de sombra: área de copa (m²) a partir de diam_copa.<br />
-          Censo Bucaramanga 2018 · Proyecto académico Univalle
-        </small>
-      </section>
-    </aside>
-
-    <main id="map"></main>
+      <p id="authMsg" class="auth-msg"></p>
+      <button id="btnGuest" type="button" class="full secondary" data-i18n="guest">Entrar como invitado</button>
+      <p class="gate-foot" data-i18n="gate_foot">Diseño de SIG 2026 · Bucaramanga</p>
+    </div>
   </div>
 
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""
-  ></script>
+  <!-- APP -->
+  <div id="appShell" class="hidden">
+    <header class="topbar" id="topbar">
+      <div class="brand-wrap">
+        <div class="logo-badge">
+          <div class="logo-mark">UV</div>
+          <div class="logo-text"><strong>Canopy Impact</strong><small>Univalle · EICG</small></div>
+        </div>
+        <div class="brand desktop-only">
+          <strong data-i18n="app_title">SIG Arbolado Bucaramanga</strong>
+          <span data-i18n="app_sub">Buffer · antes/después · cobertura de copa</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <select id="langSelect" class="lang-select" title="Language"></select>
+        <button id="btnHelp" type="button" class="linkish" data-i18n="help">Guía</button>
+        <button id="btnStreet" type="button" class="linkish" data-i18n="street">Calle 3D</button>
+        <button id="btnLogout" type="button" class="linkish" data-i18n="logout">Salir</button>
+        <span id="whoami" class="meta-sub"></span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel" id="sidePanel">
+        <div class="panel-inner">
+          <section class="problem-box">
+            <h2 data-i18n="about_title">Qué hace este sistema</h2>
+            <p data-i18n="about_text">Simula el impacto de remover árboles en un área de obra con cobertura de copa (proxy de sombra).</p>
+          </section>
+
+          <section>
+            <h2>Idioma</h2>
+            <select id="langSelectPanel" class="lang-select wide"></select>
+          </section>
+
+          <section>
+            <h2 data-i18n="basemap_title">Mapa base</h2>
+            <label class="field"><span data-i18n="basemap_label">Fondo</span>
+              <select id="basemapSelect" data-tour="basemap">
+                <option value="osm">OpenStreetMap</option>
+                <option value="hot">OSM HOT</option>
+                <option value="cyclosm">CyclOSM</option>
+                <option value="esri_streets">Esri Streets</option>
+                <option value="esri_imagery" selected>Esri Imagery</option>
+                <option value="esri_topo">Esri Topo</option>
+                <option value="opentopo">OpenTopoMap</option>
+              </select>
+            </label>
+          </section>
+
+          <section>
+            <h2 data-i18n="buffer_title">Buffer</h2>
+            <p class="hint" data-i18n="buffer_hint">Clic en el mapa = centro de obra.</p>
+            <div data-tour="buffer">
+              <label class="field"><span data-i18n="radius">Radio</span>
+                <div class="row">
+                  <input id="bufferValue" type="number" min="1" step="1" value="50" />
+                  <select id="bufferUnit">
+                    <option value="m" data-i18n="meters">metros</option>
+                    <option value="ha" data-i18n="hectares">hectáreas</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+            <label class="field"><span data-i18n="center">Centro (WGS84)</span>
+              <input id="centerCoords" type="text" readonly placeholder="—" /></label>
+            <div class="actions">
+              <button id="btnBuffer" type="button" data-tour="btn-buffer" data-i18n="find_trees">Buscar árboles</button>
+              <button id="btnClear" type="button" class="secondary" data-i18n="clear">Limpiar</button>
+            </div>
+          </section>
+
+          <section>
+            <h2 data-i18n="select_title">Árboles a talar</h2>
+            <div class="sel-actions">
+              <button id="btnAll" type="button" class="mini secondary" data-i18n="select_all">Todos</button>
+              <button id="btnNone" type="button" class="mini secondary" data-i18n="select_none">Ninguno</button>
+            </div>
+            <div id="treeList" class="tree-list" data-tour="tree-list"></div>
+          </section>
+
+          <section>
+            <h2 data-i18n="stats_title">Antes / Después</h2>
+            <div class="cards" data-tour="stats">
+              <div class="card"><div class="card-label" data-i18n="before">Antes</div><div id="statAntes" class="card-value">—</div></div>
+              <div class="card after"><div class="card-label" data-i18n="after">Después</div><div id="statDespues" class="card-value">—</div></div>
+            </div>
+            <div id="statDelta" class="delta">Δ: —</div>
+          </section>
+
+          <section>
+            <h2 data-i18n="thermal_title">LST (temperatura)</h2>
+            <p class="hint" data-i18n="thermal_hint">Capa WMS desde GeoServer en EC2 cuando esté publicada.</p>
+            <label class="check"><input type="checkbox" id="chkLst" /> <span data-i18n="layer_lst">Mostrar LST</span></label>
+            <div id="lstInfo" class="delta soft" data-i18n="lst_pending">Configura GEOSERVER_WMS</div>
+          </section>
+
+          <section>
+            <h2 data-i18n="chart_title">Gráfico</h2>
+            <select id="chartType"><option value="bar">Bar</option><option value="doughnut">Doughnut</option><option value="line">Line</option></select>
+            <canvas id="chartCopa" data-tour="chart" height="160"></canvas>
+          </section>
+
+          <section>
+            <h2 data-i18n="rank_title">Ranking</h2>
+            <ol id="rankingList" class="ranking"></ol>
+          </section>
+
+          <section>
+            <h2 data-i18n="layers_title">Capas</h2>
+            <label class="check"><input type="checkbox" id="chkArboles" checked /> <span data-i18n="layer_trees">Arbolado</span></label>
+            <label class="check"><input type="checkbox" id="chkBuffer" checked /> <span data-i18n="layer_buffer">Buffer</span></label>
+          </section>
+
+          <section data-tour="export">
+            <h2 data-i18n="export_title">Exportar</h2>
+            <select id="exportFormat">
+              <option value="csv">CSV</option>
+              <option value="geojson">GeoJSON</option>
+              <option value="png_chart">PNG gráfico</option>
+              <option value="png_map">PNG mapa</option>
+            </select>
+            <button id="btnExport" type="button" class="full secondary" data-i18n="download">Descargar</button>
+          </section>
+
+          <section class="foot"><small data-i18n="footer">Censo Bucaramanga 2018 · Univalle</small></section>
+        </div>
+      </aside>
+      <main id="map"></main>
+    </div>
+  </div>
+
+  <div id="tour" class="tour hidden">
+    <div id="tourSpot" class="tour-spot"></div>
+    <div id="tourCard" class="tour-card">
+      <div id="tourStep" class="tour-step">1</div>
+      <h3 id="tourTitle"></h3>
+      <p id="tourText"></p>
+      <div class="tour-actions">
+        <button type="button" id="tourSkip" class="secondary" data-i18n="skip">Saltar</button>
+        <button type="button" id="tourPrev" class="secondary" data-i18n="prev">Anterior</button>
+        <button type="button" id="tourNext" data-i18n="next">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
