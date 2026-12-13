@@ -16,7 +16,6 @@ const I18N = {
   es: {
     login_title: "Canopy Impact",
     login_sub: "Simulación espacial del impacto por remoción de arbolado",
-    login_tag: "Buffer · antes/después · cobertura de copa · multi-idioma",
     tab_login: "Iniciar sesión",
     tab_register: "Crear cuenta",
     user: "Usuario o correo",
@@ -40,6 +39,7 @@ const I18N = {
     street: "Calle 3D",
     about_title: "Qué hace este sistema",
     about_text: "Simula el impacto de remover árboles en un área de obra con cobertura de copa (proxy de sombra).",
+    lang_title: "Idioma",
     basemap_title: "Mapa base",
     basemap_label: "Fondo",
     buffer_title: "Buffer",
@@ -59,15 +59,13 @@ const I18N = {
     thermal_title: "LST (temperatura)",
     thermal_hint: "Capa WMS desde GeoServer en EC2 cuando esté publicada.",
     layer_lst: "Mostrar LST",
-    lst_pending: "Configura GEOSERVER_WMS en app.js",
-    chart_title: "Gráfico",
-    chart_type: "Tipo",
+    lst_pending: "Publica el GeoTIFF en GeoServer y define GEOSERVER_WMS",
+    chart_title: "Gráfico de copa",
     rank_title: "Ranking",
     layers_title: "Capas",
     layer_trees: "Arbolado",
     layer_buffer: "Buffer",
     export_title: "Exportar",
-    export_format: "Formato",
     download: "Descargar",
     footer: "Censo Bucaramanga 2018 · Univalle",
     skip: "Saltar",
@@ -77,10 +75,11 @@ const I18N = {
     no_trees: "No hay árboles en el buffer",
     need_center: "Define el centro en el mapa.",
     bad_radius: "Radio inválido.",
-    no_trees_export: "Sin árboles.",
+    no_trees_export: "Sin árboles en el buffer.",
     need_chart: "Analiza un área primero.",
     marked: "A talar",
     kept: "Se conserva",
+    chart_label: "Área de copa (m²)",
     tour: [
       { el: null, title: "Este SIG", text: "Mide el impacto de talar árboles: cobertura de copa antes y después." },
       { el: "basemap", title: "Mapa base", text: "Cambia calles, satélite o topo." },
@@ -95,7 +94,6 @@ const I18N = {
   en: {
     login_title: "Canopy Impact",
     login_sub: "Spatial simulation of tree-removal impacts",
-    login_tag: "Buffer · before/after · canopy cover · multilingual",
     tab_login: "Sign in",
     tab_register: "Create account",
     user: "Username or email",
@@ -119,6 +117,7 @@ const I18N = {
     street: "Street 3D",
     about_title: "What this system does",
     about_text: "Simulates tree removal impacts using canopy cover as a shade proxy.",
+    lang_title: "Language",
     basemap_title: "Basemap",
     basemap_label: "Background",
     buffer_title: "Buffer",
@@ -138,15 +137,13 @@ const I18N = {
     thermal_title: "LST (temperature)",
     thermal_hint: "WMS layer from GeoServer on EC2 when published.",
     layer_lst: "Show LST",
-    lst_pending: "Set GEOSERVER_WMS in app.js",
-    chart_title: "Chart",
-    chart_type: "Type",
+    lst_pending: "Publish GeoTIFF in GeoServer and set GEOSERVER_WMS",
+    chart_title: "Canopy chart",
     rank_title: "Ranking",
     layers_title: "Layers",
     layer_trees: "Trees",
     layer_buffer: "Buffer",
     export_title: "Export",
-    export_format: "Format",
     download: "Download",
     footer: "Bucaramanga census 2018 · Univalle",
     skip: "Skip",
@@ -156,10 +153,11 @@ const I18N = {
     no_trees: "No trees in buffer",
     need_center: "Set the center on the map.",
     bad_radius: "Invalid radius.",
-    no_trees_export: "No trees.",
+    no_trees_export: "No trees in buffer.",
     need_chart: "Run analysis first.",
     marked: "To remove",
     kept: "Kept",
+    chart_label: "Canopy area (m²)",
     tour: [
       { el: null, title: "This GIS", text: "Measures tree-removal impact via canopy cover." },
       { el: "basemap", title: "Basemap", text: "Streets, satellite or topo." },
@@ -173,14 +171,68 @@ const I18N = {
   }
 };
 
-I18N.pt = { ...I18N.en, login_title: "Canopy Impact", tab_login: "Entrar", tab_register: "Criar conta", guest: "Convidado", enter: "Entrar", create: "Criar conta", help: "Guia", logout: "Sair", street: "Rua 3D", find_trees: "Buscar árvores", clear: "Limpar" };
-I18N.fr = { ...I18N.en, tab_login: "Connexion", tab_register: "Créer un compte", guest: "Invité", enter: "Entrer", create: "Créer", help: "Guide", logout: "Quitter", street: "Rue 3D", find_trees: "Chercher", clear: "Effacer" };
-I18N.zh = { ...I18N.en, tab_login: "登录", tab_register: "注册", guest: "访客", enter: "进入", create: "创建账户", help: "指南", logout: "退出", street: "街景3D", find_trees: "查找树木", clear: "清除" };
-I18N.hi = { ...I18N.en, tab_login: "साइन इन", tab_register: "खाता बनाएँ", guest: "अतिथि", enter: "प्रवेश", create: "बनाएँ", help: "गाइड", logout: "लॉग आउट", street: "स्ट्रीट 3D", find_trees: "पेड़ खोजें", clear: "साफ़" };
-I18N.ar = { ...I18N.en, tab_login: "تسجيل الدخول", tab_register: "إنشاء حساب", guest: "زائر", enter: "دخول", create: "إنشاء", help: "دليل", logout: "خروج", street: "شارع 3D", find_trees: "بحث", clear: "مسح" };
-I18N.ru = { ...I18N.en, tab_login: "Вход", tab_register: "Регистрация", guest: "Гость", enter: "Войти", create: "Создать", help: "Гид", logout: "Выйти", street: "Улица 3D", find_trees: "Найти деревья", clear: "Очистить" };
-I18N.de = { ...I18N.en, tab_login: "Anmelden", tab_register: "Konto erstellen", guest: "Gast", enter: "Eintritt", create: "Erstellen", help: "Hilfe", logout: "Abmelden", street: "Straße 3D", find_trees: "Bäume suchen", clear: "Löschen" };
-I18N.ja = { ...I18N.en, tab_login: "ログイン", tab_register: "アカウント作成", guest: "ゲスト", enter: "入る", create: "作成", help: "ガイド", logout: "ログアウト", street: "ストリート3D", find_trees: "樹木を検索", clear: "クリア" };
+I18N.fr = {
+  ...I18N.en,
+  login_title: "Canopy Impact",
+  tab_login: "Connexion",
+  tab_register: "Créer un compte",
+  guest: "Continuer en invité",
+  enter: "Entrer",
+  create: "Créer",
+  help: "Guide",
+  logout: "Quitter",
+  street: "Rue 3D",
+  about_title: "À quoi sert ce système",
+  about_text: "Simule l'impact de l'abattage d'arbres avec la couverture de canopée (proxy d'ombre).",
+  lang_title: "Langue",
+  basemap_title: "Fond de carte",
+  basemap_label: "Arrière-plan",
+  buffer_title: "Buffer",
+  buffer_hint: "Clic sur la carte = centre du chantier.",
+  radius: "Rayon",
+  meters: "mètres",
+  hectares: "hectares",
+  center: "Centre (WGS84)",
+  find_trees: "Chercher",
+  clear: "Effacer",
+  select_title: "Arbres à abattre",
+  select_all: "Tous",
+  select_none: "Aucun",
+  stats_title: "Avant / Après",
+  before: "Avant",
+  after: "Après",
+  thermal_title: "LST (température)",
+  thermal_hint: "Couche WMS depuis GeoServer (EC2).",
+  layer_lst: "Afficher LST",
+  lst_pending: "Publier le GeoTIFF dans GeoServer et définir GEOSERVER_WMS",
+  chart_title: "Graphique",
+  rank_title: "Classement",
+  layers_title: "Couches",
+  layer_trees: "Arbres",
+  layer_buffer: "Buffer",
+  export_title: "Exporter",
+  download: "Télécharger",
+  no_trees: "Aucun arbre dans le buffer",
+  need_center: "Définir le centre sur la carte.",
+  bad_radius: "Rayon invalide.",
+  no_trees_export: "Aucun arbre.",
+  need_chart: "Lancez d'abord une analyse.",
+  marked: "À abattre",
+  kept: "Conservé",
+  chart_label: "Surface de canopée (m²)",
+  skip: "Passer",
+  prev: "Précédent",
+  next: "Suivant",
+  done: "OK"
+};
+
+I18N.pt = { ...I18N.en, tab_login: "Entrar", tab_register: "Criar conta", guest: "Convidado", enter: "Entrar", create: "Criar", help: "Guia", logout: "Sair", street: "Rua 3D", find_trees: "Buscar", clear: "Limpar", lang_title: "Idioma", chart_label: "Área de copa (m²)" };
+I18N.zh = { ...I18N.en, tab_login: "登录", tab_register: "注册", guest: "访客", enter: "进入", create: "创建", help: "指南", logout: "退出", street: "街景3D", find_trees: "查找", clear: "清除", lang_title: "语言" };
+I18N.hi = { ...I18N.en, tab_login: "साइन इन", tab_register: "खाता बनाएँ", guest: "अतिथि", enter: "प्रवेश", help: "गाइड", logout: "लॉग आउट", street: "स्ट्रीट 3D", find_trees: "खोजें", clear: "साफ़", lang_title: "भाषा" };
+I18N.ar = { ...I18N.en, tab_login: "تسجيل الدخول", tab_register: "إنشاء حساب", guest: "زائر", enter: "دخول", help: "دليل", logout: "خروج", street: "شارع 3D", find_trees: "بحث", clear: "مسح", lang_title: "اللغة" };
+I18N.ru = { ...I18N.en, tab_login: "Вход", tab_register: "Регистрация", guest: "Гость", enter: "Войти", help: "Гид", logout: "Выйти", street: "Улица 3D", find_trees: "Найти", clear: "Очистить", lang_title: "Язык" };
+I18N.de = { ...I18N.en, tab_login: "Anmelden", tab_register: "Konto erstellen", guest: "Gast", enter: "Eintritt", help: "Hilfe", logout: "Abmelden", street: "Straße 3D", find_trees: "Suchen", clear: "Löschen", lang_title: "Sprache" };
+I18N.ja = { ...I18N.en, tab_login: "ログイン", tab_register: "登録", guest: "ゲスト", enter: "入る", help: "ガイド", logout: "ログアウト", street: "ストリート3D", find_trees: "検索", clear: "クリア", lang_title: "言語" };
 
 let lang = localStorage.getItem("sig_lang") || "es";
 
@@ -212,6 +264,19 @@ function setLang(code) {
   lang = code;
   localStorage.setItem("sig_lang", code);
   applyI18n();
+  if (arbolesEnBuffer.length) {
+    renderTreeList();
+    actualizarRanking();
+    recalcularEscenario();
+  }
+}
+
+function fixText(s) {
+  if (!s || typeof s !== "string") return s || "—";
+  try {
+    if (/Ã.|Â./.test(s)) return decodeURIComponent(escape(s));
+  } catch (e) {}
+  return s;
 }
 
 /* ========== Auth ========== */
@@ -224,26 +289,21 @@ function getUsers() {
     return [];
   }
 }
-
 function saveUsers(list) {
   localStorage.setItem(USERS_KEY, JSON.stringify(list));
 }
-
 function isLogged() {
   return !!localStorage.getItem("sig_user");
 }
-
 function setSession(u) {
   localStorage.setItem("sig_user", JSON.stringify(u));
 }
-
 function showAuthMsg(text, ok) {
   const el = document.getElementById("authMsg");
   if (!el) return;
   el.textContent = text || "";
   el.classList.toggle("ok", !!ok);
 }
-
 function showApp(show) {
   document.getElementById("loginGate").classList.toggle("hidden", show);
   document.getElementById("appShell").classList.toggle("hidden", !show);
@@ -258,7 +318,6 @@ function showApp(show) {
     }, 200);
   }
 }
-
 function switchAuthTab(mode) {
   const login = mode === "login";
   document.getElementById("tabLogin").classList.toggle("active", login);
@@ -268,40 +327,19 @@ function switchAuthTab(mode) {
   showAuthMsg("");
 }
 
-/* ========== Mapa / EC2 ========== */
-const GEOSERVER_WMS = ""; // cuando tengas GeoServer: "http://13.219.17.41:8080/geoserver/wms"
+/* ========== Mapa ========== */
+const GEOSERVER_WMS = ""; // luego: "http://13.219.17.41:8080/geoserver/wms"
 const LST_LAYER = "arbolado:lst";
 const CENTER = [7.125, -73.119];
 
 const basemaps = {
-  osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© OSM"
-  }),
-  hot: L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© HOT"
-  }),
-  cyclosm: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© CyclOSM"
-  }),
-  esri_imagery: L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 19, attribution: "© Esri" }
-  ),
-  esri_topo: L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 19, attribution: "© Esri" }
-  ),
-  esri_streets: L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 19, attribution: "© Esri" }
-  ),
-  opentopo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-    maxZoom: 17,
-    attribution: "© OpenTopo"
-  })
+  osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OSM" }),
+  hot: L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© HOT" }),
+  cyclosm: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© CyclOSM" }),
+  esri_imagery: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
+  esri_topo: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
+  esri_streets: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
+  opentopo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenTopo" })
 };
 
 const map = L.map("map", { center: CENTER, zoom: 14 });
@@ -321,20 +359,17 @@ let chartCopa = null;
 function treeId(p, i) {
   return String(p.id_arbol ?? p.objectid ?? p.OBJECTID ?? `tmp-${i}`);
 }
-
 function radiusMeters() {
   const v = Number(document.getElementById("bufferValue").value);
   const u = document.getElementById("bufferUnit").value;
   if (!v || v <= 0) return null;
   return u === "m" ? v : Math.sqrt((v * 10000) / Math.PI);
 }
-
 function popupHtml(p) {
-  return `<strong>${p.nom_comun || "Tree"}</strong><br/>${p.nom_cient || "—"}<br/>ID: ${
+  return `<strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>${fixText(p.nom_cient) || "—"}<br/>ID: ${
     p.id_arbol || p.objectid || "—"
   }<br/>${p.area_copa_m2 != null ? Number(p.area_copa_m2).toFixed(1) + " m²" : "—"}`;
 }
-
 function featuresInBuffer(latlng, r) {
   if (!arbolesData?.features) return [];
   return arbolesData.features.filter((f) => {
@@ -353,16 +388,37 @@ function actualizarGrafico(a, b) {
     type: tipo,
     data: {
       labels: [t("before"), t("after")],
-      datasets: [{ data: [a, b], backgroundColor: ["#1f6b4a", "#e8590c"] }]
+      datasets: [
+        {
+          label: t("chart_label"),
+          data: [a, b],
+          backgroundColor: ["#1f6b4a", "#e8590c"],
+          borderColor: ["#1f6b4a", "#e8590c"],
+          borderWidth: 1
+        }
+      ]
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: tipo === "doughnut" } },
+      plugins: {
+        legend: { display: true, labels: { color: "#c5d0dc" } },
+        title: { display: true, text: t("chart_label"), color: "#e8eef4" },
+        tooltip: {
+          callbacks: {
+            label: (c) => `${Number(c.raw).toFixed(1)} m²`
+          }
+        }
+      },
       scales:
         tipo === "doughnut"
           ? {}
           : {
-              y: { beginAtZero: true, ticks: { color: "#9aa8b8" }, grid: { color: "#2a3645" } },
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: "m²", color: "#9aa8b8" },
+                ticks: { color: "#9aa8b8" },
+                grid: { color: "#2a3645" }
+              },
               x: { ticks: { color: "#9aa8b8" }, grid: { color: "#2a3645" } }
             }
     }
@@ -385,7 +441,6 @@ function pintarMarcadores() {
     })
       .bindPopup(popupHtml(p) + `<br/><em>${marcado ? t("marked") : t("kept")}</em>`)
       .addTo(seleccionLayer);
-
     m.on("click", (ev) => {
       L.DomEvent.stopPropagation(ev);
       if (idsARemover.has(id)) idsARemover.delete(id);
@@ -403,11 +458,9 @@ function recalcularEscenario() {
   const nD = quedan.length;
   const sD = quedan.reduce((a, f) => a + (Number(f.properties?.area_copa_m2) || 0), 0);
   const pct = sA > 0 ? ((sD - sA) / sA) * 100 : 0;
-
   document.getElementById("statAntes").innerHTML = `<strong>${nA}</strong><br/>${sA.toFixed(1)} m²`;
   document.getElementById("statDespues").innerHTML = `<strong>${nD}</strong><br/>${sD.toFixed(1)} m²`;
   document.getElementById("statDelta").textContent = `Δ: ${nD - nA} · ${(sD - sA).toFixed(1)} m² (${pct.toFixed(1)} %)`;
-
   actualizarGrafico(sA, sD);
   pintarMarcadores();
 }
@@ -427,7 +480,7 @@ function renderTreeList() {
     div.innerHTML = `<input type="checkbox" id="t-${id}" data-id="${id}" ${
       idsARemover.has(id) ? "checked" : ""
     } />
-      <label for="t-${id}"><strong>${p.nom_comun || "Tree"}</strong><br/>${(
+      <label for="t-${id}"><strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>${(
       Number(p.area_copa_m2) || 0
     ).toFixed(1)} m² · ${id}</label>`;
     box.appendChild(div);
@@ -444,24 +497,19 @@ function renderTreeList() {
 
 function actualizarRanking() {
   const top = [...arbolesEnBuffer]
-    .sort(
-      (a, b) =>
-        (Number(b.properties?.area_copa_m2) || 0) - (Number(a.properties?.area_copa_m2) || 0)
-    )
+    .sort((a, b) => (Number(b.properties?.area_copa_m2) || 0) - (Number(a.properties?.area_copa_m2) || 0))
     .slice(0, 5);
   const ol = document.getElementById("rankingList");
   ol.innerHTML = "";
   top.forEach((f) => {
     const p = f.properties || {};
     const li = document.createElement("li");
-    li.textContent = `${p.nom_comun || "Tree"} — ${(Number(p.area_copa_m2) || 0).toFixed(1)} m²`;
+    li.textContent = `${fixText(p.nom_comun) || "Tree"} — ${(Number(p.area_copa_m2) || 0).toFixed(1)} m²`;
     ol.appendChild(li);
   });
 }
 
-/* ========== Tour ========== */
 let tourIndex = 0;
-
 function placeTourCard(rect) {
   const card = document.getElementById("tourCard");
   let top = rect ? rect.bottom + 12 : 100;
@@ -471,7 +519,6 @@ function placeTourCard(rect) {
   card.style.top = top + "px";
   card.style.left = left + "px";
 }
-
 function showTour(i) {
   const steps = t("tour");
   if (!Array.isArray(steps)) return;
@@ -482,9 +529,7 @@ function showTour(i) {
   document.getElementById("tourTitle").textContent = step.title;
   document.getElementById("tourText").textContent = step.text;
   document.getElementById("tourPrev").disabled = tourIndex === 0;
-  document.getElementById("tourNext").textContent =
-    tourIndex === steps.length - 1 ? t("done") : t("next");
-
+  document.getElementById("tourNext").textContent = tourIndex === steps.length - 1 ? t("done") : t("next");
   const spot = document.getElementById("tourSpot");
   let rect = null;
   if (step.el) {
@@ -497,32 +542,19 @@ function showTour(i) {
       spot.style.left = rect.left - 8 + "px";
       spot.style.width = rect.width + 16 + "px";
       spot.style.height = rect.height + 16 + "px";
-    } else {
-      spot.style.display = "none";
-    }
-  } else {
-    spot.style.display = "none";
-  }
+    } else spot.style.display = "none";
+  } else spot.style.display = "none";
   requestAnimationFrame(() => placeTourCard(rect || { top: 90, bottom: 90, left: 24 }));
 }
-
 function startTour() {
   showTour(0);
 }
-
 function hideTour() {
   document.getElementById("tour").classList.add("hidden");
   localStorage.setItem("sig_tour_done", "1");
 }
 
-function descargarTexto(n, c, m) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([c], { type: m }));
-  a.download = n;
-  a.click();
-}
-
-/* ========== Events ========== */
+/* Events */
 document.getElementById("tabLogin").onclick = () => switchAuthTab("login");
 document.getElementById("tabRegister").onclick = () => switchAuthTab("register");
 
@@ -558,12 +590,10 @@ document.getElementById("btnGuest").onclick = () => {
   setSession({ user: "guest", name: "Guest" });
   showApp(true);
 };
-
 document.getElementById("btnLogout").onclick = () => {
   localStorage.removeItem("sig_user");
   showApp(false);
 };
-
 document.getElementById("loginPass").onkeydown = (e) => {
   if (e.key === "Enter") document.getElementById("btnLogin").click();
 };
@@ -589,18 +619,12 @@ document.getElementById("btnBuffer").onclick = () => {
   const r = radiusMeters();
   if (!r) return alert(t("bad_radius"));
   bufferLayer.clearLayers();
-  L.circle(centerLatLng, {
-    radius: r,
-    color: "#e8590c",
-    weight: 2,
-    fillOpacity: 0.12
-  }).addTo(bufferLayer);
+  L.circle(centerLatLng, { radius: r, color: "#e8590c", weight: 2, fillOpacity: 0.12 }).addTo(bufferLayer);
   arbolesEnBuffer = featuresInBuffer(centerLatLng, r);
   idsARemover = new Set();
   renderTreeList();
   actualizarRanking();
   recalcularEscenario();
-  // NO fitBounds: el mapa no salta
 };
 
 document.getElementById("btnAll").onclick = () => {
@@ -608,13 +632,11 @@ document.getElementById("btnAll").onclick = () => {
   renderTreeList();
   recalcularEscenario();
 };
-
 document.getElementById("btnNone").onclick = () => {
   idsARemover.clear();
   renderTreeList();
   recalcularEscenario();
 };
-
 document.getElementById("chartType").onchange = () => recalcularEscenario();
 
 document.getElementById("btnClear").onclick = () => {
@@ -643,7 +665,6 @@ document.getElementById("chkArboles").onchange = (e) => {
   if (e.target.checked) arbolesLayer.addTo(map);
   else map.removeLayer(arbolesLayer);
 };
-
 document.getElementById("chkBuffer").onchange = (e) => {
   if (e.target.checked) bufferLayer.addTo(map);
   else map.removeLayer(bufferLayer);
@@ -685,43 +706,57 @@ document.getElementById("btnExport").onclick = async () => {
   const fmt = document.getElementById("exportFormat").value;
   if (fmt === "csv") {
     if (!arbolesEnBuffer.length) return alert(t("no_trees_export"));
-    const cols = ["id_arbol", "nom_comun", "area_copa_m2", "a_talar"];
-    const lines = [cols.join(",")];
-    arbolesEnBuffer.forEach((f, i) => {
+    const header = "id_arbol,nom_comun,area_copa_m2,a_talar";
+    const rows = arbolesEnBuffer.map((f, i) => {
       const p = f.properties || {};
       const id = treeId(p, i);
-      lines.push(
-        [id, p.nom_comun, p.area_copa_m2, idsARemover.has(id) ? "yes" : "no"]
-          .map((x) => `"${x ?? ""}"`)
-          .join(",")
-      );
+      const nom = String(fixText(p.nom_comun) || "").replaceAll('"', '""');
+      return `"${id}","${nom}","${p.area_copa_m2 ?? ""}","${idsARemover.has(id) ? "yes" : "no"}"`;
     });
-    return descargarTexto("buffer.csv", lines.join("\n"), "text/csv");
+    const blob = new Blob(["\uFEFF" + header + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "arboles_buffer.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    return;
   }
   if (fmt === "geojson") {
     if (!arbolesEnBuffer.length) return alert(t("no_trees_export"));
-    return descargarTexto(
-      "buffer.geojson",
-      JSON.stringify({ type: "FeatureCollection", features: arbolesEnBuffer }),
-      "application/geo+json"
-    );
+    const blob = new Blob([JSON.stringify({ type: "FeatureCollection", features: arbolesEnBuffer }, null, 2)], {
+      type: "application/geo+json"
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "arboles_buffer.geojson";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    return;
   }
   if (fmt === "png_chart") {
     if (!chartCopa) return alert(t("need_chart"));
     const a = document.createElement("a");
-    a.href = chartCopa.toBase64Image();
-    a.download = "chart.png";
+    a.href = chartCopa.toBase64Image("image/png", 1);
+    a.download = "grafico_copa.png";
     a.click();
+    return;
   }
   if (fmt === "png_map") {
-    const canvas = await html2canvas(document.getElementById("map"), {
-      useCORS: true,
-      allowTaint: true
-    });
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL();
-    a.download = "map.png";
-    a.click();
+    try {
+      if (typeof html2canvas === "undefined") return alert("html2canvas no cargó");
+      const canvas = await html2canvas(document.getElementById("map"), {
+        useCORS: true,
+        allowTaint: true,
+        logging: false
+      });
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "mapa.png";
+      a.click();
+    } catch (err) {
+      alert("No se pudo capturar el mapa (CORS). Usa CSV o captura manual (Win+Shift+S).");
+      console.error(err);
+    }
   }
 };
 
@@ -734,7 +769,6 @@ document.getElementById("tourNext").onclick = () => {
   else showTour(tourIndex + 1);
 };
 
-/* ========== Init ========== */
 applyI18n();
 switchAuthTab("login");
 showApp(isLogged());
@@ -748,12 +782,7 @@ fetch("data/arboles_muestra.geojson")
     arbolesData = g;
     L.geoJSON(g, {
       pointToLayer: (f, ll) =>
-        L.circleMarker(ll, {
-          radius: 4,
-          color: "#1f6b4a",
-          fillColor: "#3f9b6a",
-          fillOpacity: 0.85
-        }),
+        L.circleMarker(ll, { radius: 4, color: "#1f6b4a", fillColor: "#3f9b6a", fillOpacity: 0.85 }),
       onEachFeature: (f, layer) => layer.bindPopup(popupHtml(f.properties || {}))
     }).addTo(arbolesLayer);
   })
