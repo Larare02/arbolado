@@ -329,8 +329,8 @@ function switchAuthTab(mode) {
   showAuthMsg("");
 }
 
-/* ========== Mapa + LST PNG ========== */
-const LST_PNG = "data/LST_ZA.png";
+/* ========== Mapa + LST PNG (nombre real en GitHub: LST_ZA_.png) ========== */
+const LST_PNG = "data/LST_ZA_.png";
 const LST_BOUNDS = [
   [7.071087, -73.171462],
   [7.183160, -73.093539]
@@ -675,15 +675,20 @@ document.getElementById("chkBuffer").onchange = (e) => {
   else map.removeLayer(bufferLayer);
 };
 
-/* LST por PNG (GitHub Pages / sin GeoServer) */
 document.getElementById("chkLst").onchange = (e) => {
   const info = document.getElementById("lstInfo");
   if (e.target.checked) {
-    if (lstLayer) map.removeLayer(lstLayer);
+    if (lstLayer) {
+      map.removeLayer(lstLayer);
+      lstLayer = null;
+    }
     lstLayer = L.imageOverlay(LST_PNG, LST_BOUNDS, {
-      opacity: 0.55,
-      interactive: false
+      opacity: 0.8,
+      interactive: false,
+      zIndex: 500
     }).addTo(map);
+    lstLayer.bringToFront();
+    map.fitBounds(LST_BOUNDS, { padding: [20, 20] });
     if (info) info.textContent = t("lst_on");
   } else {
     if (lstLayer) {
