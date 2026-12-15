@@ -57,9 +57,10 @@ const I18N = {
     before: "Antes",
     after: "Después",
     thermal_title: "LST (temperatura)",
-    thermal_hint: "Capa WMS desde GeoServer en EC2 cuando esté publicada.",
+    thermal_hint: "Capa LST ECOSTRESS como contexto térmico sobre el área de estudio.",
     layer_lst: "Mostrar LST",
-    lst_pending: "Publica el GeoTIFF en GeoServer y define GEOSERVER_WMS",
+    lst_on: "LST ECOSTRESS · contexto",
+    lst_off: "LST: apagado",
     chart_title: "Gráfico de copa",
     rank_title: "Ranking",
     layers_title: "Capas",
@@ -135,9 +136,10 @@ const I18N = {
     before: "Before",
     after: "After",
     thermal_title: "LST (temperature)",
-    thermal_hint: "WMS layer from GeoServer on EC2 when published.",
+    thermal_hint: "ECOSTRESS LST layer as thermal context over the study area.",
     layer_lst: "Show LST",
-    lst_pending: "Publish GeoTIFF in GeoServer and set GEOSERVER_WMS",
+    lst_on: "ECOSTRESS LST · context",
+    lst_off: "LST: off",
     chart_title: "Canopy chart",
     rank_title: "Ranking",
     layers_title: "Layers",
@@ -173,7 +175,6 @@ const I18N = {
 
 I18N.fr = {
   ...I18N.en,
-  login_title: "Canopy Impact",
   tab_login: "Connexion",
   tab_register: "Créer un compte",
   guest: "Continuer en invité",
@@ -183,7 +184,7 @@ I18N.fr = {
   logout: "Quitter",
   street: "Rue 3D",
   about_title: "À quoi sert ce système",
-  about_text: "Simule l'impact de l'abattage d'arbres avec la couverture de canopée (proxy d'ombre).",
+  about_text: "Simule l'impact de l'abattage d'arbres avec la couverture de canopée.",
   lang_title: "Langue",
   basemap_title: "Fond de carte",
   basemap_label: "Arrière-plan",
@@ -202,9 +203,10 @@ I18N.fr = {
   before: "Avant",
   after: "Après",
   thermal_title: "LST (température)",
-  thermal_hint: "Couche WMS depuis GeoServer (EC2).",
+  thermal_hint: "Couche LST ECOSTRESS en contexte thermique.",
   layer_lst: "Afficher LST",
-  lst_pending: "Publier le GeoTIFF dans GeoServer et définir GEOSERVER_WMS",
+  lst_on: "LST ECOSTRESS · contexte",
+  lst_off: "LST: off",
   chart_title: "Graphique",
   rank_title: "Classement",
   layers_title: "Couches",
@@ -226,8 +228,8 @@ I18N.fr = {
   done: "OK"
 };
 
-I18N.pt = { ...I18N.en, tab_login: "Entrar", tab_register: "Criar conta", guest: "Convidado", enter: "Entrar", create: "Criar", help: "Guia", logout: "Sair", street: "Rua 3D", find_trees: "Buscar", clear: "Limpar", lang_title: "Idioma", chart_label: "Área de copa (m²)" };
-I18N.zh = { ...I18N.en, tab_login: "登录", tab_register: "注册", guest: "访客", enter: "进入", create: "创建", help: "指南", logout: "退出", street: "街景3D", find_trees: "查找", clear: "清除", lang_title: "语言" };
+I18N.pt = { ...I18N.en, tab_login: "Entrar", tab_register: "Criar conta", guest: "Convidado", enter: "Entrar", create: "Criar", help: "Guia", logout: "Sair", street: "Rua 3D", find_trees: "Buscar", clear: "Limpar", lang_title: "Idioma", chart_label: "Área de copa (m²)", layer_lst: "Mostrar LST", lst_on: "LST · contexto", lst_off: "LST: off" };
+I18N.zh = { ...I18N.en, tab_login: "登录", tab_register: "注册", guest: "访客", enter: "进入", create: "创建", help: "指南", logout: "退出", street: "街景3D", find_trees: "查找", clear: "清除", lang_title: "语言", layer_lst: "显示LST" };
 I18N.hi = { ...I18N.en, tab_login: "साइन इन", tab_register: "खाता बनाएँ", guest: "अतिथि", enter: "प्रवेश", help: "गाइड", logout: "लॉग आउट", street: "स्ट्रीट 3D", find_trees: "खोजें", clear: "साफ़", lang_title: "भाषा" };
 I18N.ar = { ...I18N.en, tab_login: "تسجيل الدخول", tab_register: "إنشاء حساب", guest: "زائر", enter: "دخول", help: "دليل", logout: "خروج", street: "شارع 3D", find_trees: "بحث", clear: "مسح", lang_title: "اللغة" };
 I18N.ru = { ...I18N.en, tab_login: "Вход", tab_register: "Регистрация", guest: "Гость", enter: "Войти", help: "Гид", logout: "Выйти", street: "Улица 3D", find_trees: "Найти", clear: "Очистить", lang_title: "Язык" };
@@ -327,9 +329,12 @@ function switchAuthTab(mode) {
   showAuthMsg("");
 }
 
-/* ========== Mapa ========== */
-const GEOSERVER_WMS = ""; // luego: "http://13.219.17.41:8080/geoserver/wms"
-const LST_LAYER = "arbolado:lst";
+/* ========== Mapa + LST PNG ========== */
+const LST_PNG = "data/LST_ZA.png";
+const LST_BOUNDS = [
+  [7.071087, -73.171462],
+  [7.183160, -73.093539]
+];
 const CENTER = [7.125, -73.119];
 
 const basemaps = {
@@ -670,27 +675,22 @@ document.getElementById("chkBuffer").onchange = (e) => {
   else map.removeLayer(bufferLayer);
 };
 
+/* LST por PNG (GitHub Pages / sin GeoServer) */
 document.getElementById("chkLst").onchange = (e) => {
   const info = document.getElementById("lstInfo");
-  if (!GEOSERVER_WMS) {
-    info.textContent = t("lst_pending");
-    e.target.checked = false;
-    return;
-  }
   if (e.target.checked) {
-    lstLayer = L.tileLayer
-      .wms(GEOSERVER_WMS, {
-        layers: LST_LAYER,
-        format: "image/png",
-        transparent: true,
-        version: "1.1.1"
-      })
-      .addTo(map);
-    info.textContent = "LST WMS: ON";
-  } else if (lstLayer) {
-    map.removeLayer(lstLayer);
-    lstLayer = null;
-    info.textContent = "LST WMS: OFF";
+    if (lstLayer) map.removeLayer(lstLayer);
+    lstLayer = L.imageOverlay(LST_PNG, LST_BOUNDS, {
+      opacity: 0.55,
+      interactive: false
+    }).addTo(map);
+    if (info) info.textContent = t("lst_on");
+  } else {
+    if (lstLayer) {
+      map.removeLayer(lstLayer);
+      lstLayer = null;
+    }
+    if (info) info.textContent = t("lst_off");
   }
 };
 
