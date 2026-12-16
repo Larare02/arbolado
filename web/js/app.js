@@ -2237,47 +2237,193 @@ switchAuthTab("login");
 
 showApp(isLogged());
 
-/* ========== CARGA DE ÁRBOLES ========== */
 
-fetch("data/arboles_muestra.geojson")
-  .then((r) => {
-    if (!r.ok) {
+/* =========================================================
+   CARGA DE LOS 30.120 ÁRBOLES DESDE NEON
+   CANOPY IMPACT - SIG ARBOLADO BUCARAMANGA
+
+   Fuente: PostgreSQL / PostGIS mediante Render
+   CRS origen: EPSG:9377
+   CRS salida: EPSG:4326
+   Formato: GeoJSON FeatureCollection
+
+   Render:
+   https://canopy-impact-api.onrender.com/api/arboles
+   ========================================================= */
+
+async function cargarArbolesDesdeNeon() {
+
+  console.log("----------------------------------------");
+  console.log(" CANOPY IMPACT - CARGA DE ARBOLADO");
+  console.log("----------------------------------------");
+
+  try {
+
+    // Mostrar estado de carga en consola
+    console.log("Conectando con Neon mediante Render...");
+
+    const respuesta = await fetch(
+      `${API_HISTORIAL}/arboles`,
+      {
+        method: "GET",
+        headers: {
+          "Accept": "application/json"
+        },
+        cache: "no-store"
+      }
+    );
+
+    if (!respuesta.ok) {
       throw new Error(
-        "No se pudo cargar el GeoJSON de árboles."
+        `Error HTTP ${respuesta.status}: no fue posible consultar los árboles.`
       );
     }
 
-    return r.json();
-  })
+    const resultado = await respuesta.json();
 
-  .then((g) => {
-    arbolesData = g;
+    // Comprobar respuesta de la API
+    if (!resultado.ok) {
+      throw new Error(
+        resultado.detalle ||
+        resultado.error ||
+        "La API no devolvió una respuesta correcta."
+      );
+    }
 
-    L.geoJSON(g, {
-      pointToLayer: (f, ll) =>
-        L.circleMarker(ll, {
-          radius: 4,
-          color: "#1f6b4a",
-          fillColor: "#3f9b6a",
-          fillOpacity: 0.85
-        }),
+    // Comprobar estructura GeoJSON
+    if (
+      !resultado.datos ||
+      resultado.datos.type !== "FeatureCollection" ||
+      !Array.isArray(resultado.datos.features)
+    ) {
+      throw new Error(
+        "La respuesta de Render no contiene un GeoJSON válido."
+      );
+    }
 
-      onEachFeature: (f, layer) =>
-        layer.bindPopup(
-          popupHtml(f.properties || {})
-        )
+    // Guardar GeoJSON en la variable utilizada
+    // por todas las funciones espaciales del sistema.
+    arbolesData = resultado.datos;
 
-    }).addTo(arbolesLayer);
-  })
+    const totalArboles = arbolesData.features.length;
 
-  .catch((error) => {
-    console.error(
-      "Error cargando árboles:",
-      error
+    console.log("Conexión establecida correctamente.");
+    console.log("CRS de origen:", resultado.crs_origen);
+    console.log("CRS de salida:", resultado.crs_salida);
+    console.log("Total de árboles:", totalArboles);
+
+    // Comprobar que existan árboles
+    if (totalArboles === 0) {
+      throw new Error(
+        "La base de datos no devolvió registros de árboles."
+      );
+    }
+
+    // =====================================================
+    // RENDERIZADO OPTIMIZADO CON CANVAS
+    // =====================================================
+
+    // Canvas evita crear decenas de miles de elementos SVG.
+    // Mantiene la interacción y los popups de Leaflet.
+
+    const treeCanvasRenderer = L.canvas({
+      padding: 0.5
+    });
+
+    // Limpiar la capa antes de cargar los registros
+    arbolesLayer.clearLayers();
+
+    // Dibujar los árboles en el mapa
+    const capaArboles = L.geoJSON(
+      arbolesData,
+      {
+
+        pointToLayer: (feature, latlng) => {
+
+          return L.circleMarker(
+            latlng,
+            {
+              renderer: treeCanvasRenderer,
+              radius: 4,
+              color: "#1f6b4a",
+              weight: 1,
+              fillColor: "#3f9b6a",
+              fillOpacity: 0.85
+            }
+          );
+
+        },
+
+        onEachFeature: (feature, layer) => {
+
+          layer.bindPopup(
+            popupHtml(feature.properties || {})
+          );
+
+        }
+
+      }
     );
 
-    console.info(
-      "Verifica data/arboles_muestra.geojson"
+    // Agregar todos los árboles a la capa principal
+    capaArboles.addTo(arbolesLayer);
+
+    // =====================================================
+    // COMPROBACIÓN FINAL
+    // =====================================================
+
+    console.log("----------------------------------------");
+    console.log(" CARGA DE ÁRBOLES COMPLETADA");
+    console.log("----------------------------------------");
+    console.log(
+      "Árboles recibidos:",
+      totalArboles
     );
-  });
-  
+    console.log(
+      "Árboles dibujados:",
+      capaArboles.getLayers().length
+    );
+    console.log(
+      "Sistema de coordenadas:",
+      resultado.crs_salida
+    );
+    console.log(
+      "Origen de datos: Neon PostgreSQL"
+    );
+    console.log("----------------------------------------");
+
+    // Información disponible para depuración
+    window.canopyArboles = {
+      total: totalArboles,
+      crs: resultado.crs_salida,
+      geojson: arbolesData
+    };
+
+    // Devolver resultado
+    return true;
+
+  } catch (error) {
+
+    console.error("----------------------------------------");
+    console.error(" ERROR CARGANDO LOS ÁRBOLES");
+    console.error("----------------------------------------");
+    console.error(error);
+
+    arbolesData = null;
+
+    alert(
+      "No fue posible cargar los árboles desde Neon.\n\n" +
+      error.message
+    );
+
+    return false;
+
+  }
+
+}
+
+// =========================================================
+// INICIAR CARGA DE ÁRBOLES
+// =========================================================
+
+cargarArbolesDesdeNeon();
