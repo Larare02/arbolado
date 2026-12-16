@@ -8,9 +8,12 @@ const { Pool } = require("pg");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Configuración
+// =========================================================
+// CONFIGURACIÓN GENERAL
+// =========================================================
+
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 const pool = new Pool({
   host: process.env.DB_HOST || "localhost",
@@ -18,15 +21,26 @@ const pool = new Pool({
   database: process.env.DB_NAME || "Sig_Bucaramanga",
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  ssl: process.env.DB_SSL === "true"
+  ssl:
+    process.env.DB_SSL === "true"
+      ? { rejectUnauthorized: false }
+      : false,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 15000
 });
 
-// Comprobar conexión con PostgreSQL
+// =========================================================
+// COMPROBAR CONEXIÓN CON POSTGRESQL / NEON
+// =========================================================
+
 app.get("/api/health", async (req, res) => {
   try {
-    const resultado = await pool.query(
-      "SELECT current_database() AS base_datos, NOW() AS fecha"
-    );
+    const resultado = await pool.query(`
+      SELECT
+        current_database() AS base_datos,
+        NOW() AS fecha
+    `);
 
     res.json({
       ok: true,
@@ -34,8 +48,10 @@ app.get("/api/health", async (req, res) => {
       base_datos: resultado.rows[0].base_datos,
       fecha: resultado.rows[0].fecha
     });
+
   } catch (error) {
     console.error("Error de conexión:", error.message);
+
     res.status(500).json({
       ok: false,
       error: error.message
@@ -43,7 +59,97 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// Guardar una nueva búsqueda
+// =========================================================
+// CONSULTAR LOS ÁRBOLES DE NEON COMO GEOJSON
+// EPSG:9377 -> EPSG:4326
+// =========================================================
+
+app.get("/api/arboles", async (req, res) => {
+  try {
+    console.log("Solicitando árboles desde Neon...");
+
+    const consulta = `
+      SELECT
+        json_build_object(
+          'type', 'FeatureCollection',
+
+          'features',
+          COALESCE(
+            json_agg(
+              json_build_object(
+                'type', 'Feature',
+
+                'geometry',
+                ST_AsGeoJSON(
+                  ST_Transform(geom, 4326),
+                  6
+                )::json,
+
+                'properties',
+                json_build_object(
+                  'id_arbol', id_arbol,
+                  'num_plaqueta', num_plaqueta,
+                  'comuna', comuna,
+                  'barrio', barrio,
+                  'tipo_indi', tipo_indi,
+                  'nom_comun', nom_comun,
+                  'nom_cient', nom_cient,
+                  'h_total', h_total,
+                  'h_copa', h_copa,
+                  'diam_copa', diam_copa,
+                  'dap', dap,
+                  'rec_manejo', rec_manejo,
+                  'area_copa_m2', area_copa_m2
+                )
+              )
+              ORDER BY id_arbol
+            ),
+            '[]'::json
+          )
+        ) AS geojson
+
+      FROM arbolado.arboles
+
+      WHERE geom IS NOT NULL
+        AND NOT ST_IsEmpty(geom)
+    `;
+
+    const resultado = await pool.query(consulta);
+
+    const geojson = resultado.rows[0].geojson;
+
+    res.set("Cache-Control", "public, max-age=300");
+
+    res.json({
+      ok: true,
+      total: geojson.features.length,
+      crs_origen: "EPSG:9377",
+      crs_salida: "EPSG:4326",
+      datos: geojson
+    });
+
+    console.log(
+      `Árboles enviados correctamente: ${geojson.features.length}`
+    );
+
+  } catch (error) {
+    console.error(
+      "Error consultando los árboles:",
+      error.message
+    );
+
+    res.status(500).json({
+      ok: false,
+      error: "No fue posible consultar los árboles de Neon.",
+      detalle: error.message
+    });
+  }
+});
+
+// =========================================================
+// GUARDAR UNA NUEVA BÚSQUEDA
+// =========================================================
+
 app.post("/api/historial", async (req, res) => {
   try {
     const {
@@ -119,17 +225,25 @@ app.post("/api/historial", async (req, res) => {
 
   } catch (error) {
     console.error("Error guardando búsqueda:", error.message);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message
+    });
   }
 });
 
-// Actualizar el escenario cuando se seleccionan árboles para tala
+// =========================================================
+// ACTUALIZAR ESCENARIO DE TALA
+// =========================================================
+
 app.put("/api/historial/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "ID no válido." });
+      return res.status(400).json({
+        error: "ID no válido."
+      });
     }
 
     const {
@@ -180,11 +294,17 @@ app.put("/api/historial/:id", async (req, res) => {
 
   } catch (error) {
     console.error("Error actualizando:", error.message);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message
+    });
   }
 });
 
-// Consultar historial
+// =========================================================
+// CONSULTAR HISTORIAL
+// =========================================================
+
 app.get("/api/historial", async (req, res) => {
   try {
     const resultado = await pool.query(`
@@ -202,15 +322,23 @@ app.get("/api/historial", async (req, res) => {
 
   } catch (error) {
     console.error("Error consultando historial:", error.message);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message
+    });
   }
 });
 
-// Iniciar servidor
+// =========================================================
+// INICIAR SERVIDOR
+// =========================================================
+
 app.listen(PORT, () => {
   console.log("------------------------------------");
   console.log(" CANOPY IMPACT - SERVIDOR ACTIVO");
   console.log("------------------------------------");
-  console.log(`Servidor: http://localhost:${PORT}`);
-  console.log(`Estado:   http://localhost:${PORT}/api/health`);
+  console.log(`Puerto: ${PORT}`);
+  console.log(`Estado: /api/health`);
+  console.log(`Árboles: /api/arboles`);
+  console.log(`Historial: /api/historial`);
 });
