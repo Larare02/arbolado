@@ -1,3 +1,4 @@
+
 /* =========================================================
    CANOPY IMPACT - SIG ARBOLADO BUCARAMANGA
    Universidad del Valle - EICG
@@ -216,7 +217,6 @@ I18N.fr = {
   buffer_hint: "Clic sur la carte = centre du chantier.",
   radius: "Rayon",
   meters: "mètres",
-  hectares: "hectáreas",
   center: "Centre (WGS84)",
   find_trees: "Chercher",
   clear: "Effacer",
@@ -576,11 +576,6 @@ const API_HISTORIAL = "https://canopy-impact-api.onrender.com/api";
 
 let historialActualId = null;
 
-/*
-  Obtiene el usuario de la sesión local.
-  No se envían contraseñas a PostgreSQL.
-*/
-
 function obtenerUsuarioHistorial() {
   try {
     const dato = localStorage.getItem("sig_user");
@@ -607,13 +602,6 @@ function obtenerUsuarioHistorial() {
     return localStorage.getItem("sig_user") || "invitado";
   }
 }
-
-/*
-  Calcula las métricas del escenario actual.
-
-  El área corresponde a la suma de las áreas individuales
-  de copa de los árboles. No representa una unión geométrica.
-*/
 
 function calcularDatosParaHistorial() {
   const nA = arbolesEnBuffer.length;
@@ -656,15 +644,6 @@ function calcularDatosParaHistorial() {
   };
 }
 
-/*
-  CREA un registro nuevo por cada búsqueda.
-
-  CORRECCIÓN:
-  Después de recibir el ID de PostgreSQL, actualiza el registro
-  con las métricas más recientes. Esto evita perder cambios
-  realizados mientras se ejecutaba el POST.
-*/
-
 async function guardarNuevaBusquedaHistorial(radio) {
   try {
     if (!centerLatLng) return;
@@ -675,20 +654,16 @@ async function guardarNuevaBusquedaHistorial(radio) {
       `${API_HISTORIAL}/historial`,
       {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify({
           usuario: obtenerUsuarioHistorial(),
           tipo_busqueda: "buffer",
           latitud: centerLatLng.lat,
           longitud: centerLatLng.lng,
           radio_metros: radio,
-
           ...datos,
-
           observaciones:
             "Área calculada como suma de áreas de copa por árbol; no corresponde a una unión geométrica."
         })
@@ -716,11 +691,6 @@ async function guardarNuevaBusquedaHistorial(radio) {
       historialActualId
     );
 
-    /*
-      Sincroniza cualquier cambio de selección realizado
-      mientras se guardaba el registro inicial.
-    */
-
     await actualizarBusquedaHistorial();
 
   } catch (error) {
@@ -737,11 +707,6 @@ async function guardarNuevaBusquedaHistorial(radio) {
   }
 }
 
-/*
-  ACTUALIZA el registro correspondiente a la búsqueda actual.
-  No crea registros adicionales.
-*/
-
 async function actualizarBusquedaHistorial() {
   if (!historialActualId) return;
 
@@ -752,11 +717,9 @@ async function actualizarBusquedaHistorial() {
       `${API_HISTORIAL}/historial/${historialActualId}`,
       {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify(datos)
       }
     );
@@ -780,10 +743,6 @@ async function actualizarBusquedaHistorial() {
     );
   }
 }
-
-/*
-  Comprueba el estado de la API.
-*/
 
 async function comprobarConexionAPI() {
   try {
@@ -890,11 +849,6 @@ async function cargarRasterLST() {
       );
     }
 
-    /*
-      El GeoTIFF original conserva EPSG:9377.
-      No se reproyecta ni se modifica.
-    */
-
     const tiff = await GeoTIFF.fromUrl(LST_TIFF);
 
     lstImage = await tiff.getImage();
@@ -905,22 +859,121 @@ async function cargarRasterLST() {
 
     lstValues = rasters[0];
 
-    lstOrigin = lstImage.getOrigin();
-    lstResolution = lstImage.getResolution();
-
     const width = lstImage.getWidth();
     const height = lstImage.getHeight();
 
-    if (!lstOrigin || !lstResolution) {
-      throw new Error(
-        "El GeoTIFF no contiene georreferenciación válida."
-      );
+    /*
+      IMPORTANTE:
+      No utilizamos getOrigin() ni getResolution(),
+      porque GeoTIFF.js puede lanzar el error:
+      "The image does not have an affine transformation."
+
+      Leemos directamente las etiquetas del TIFF.
+    */
+
+    const tags = lstImage.getFileDirectory();
+
+    let originX = null;
+    let originY = null;
+    let pixelX = null;
+    let pixelY = null;
+
+    if (tags.ModelTransformation) {
+
+      const m = tags.ModelTransformation;
+
+      originX = Number(m[3]);
+      originY = Number(m[7]);
+
+      pixelX = Number(m[0]);
+      pixelY = Number(m[5]);
+
+      if (
+        Math.abs(Number(m[1])) > 1e-10 ||
+        Math.abs(Number(m[4])) > 1e-10
+      ) {
+        throw new Error(
+          "El raster tiene rotación y requiere un tratamiento adicional."
+        );
+      }
+
+    } else if (
+      tags.ModelTiepoint &&
+      tags.ModelPixelScale
+    ) {
+
+      const tie = tags.ModelTiepoint;
+      const scale = tags.ModelPixelScale;
+
+      originX =
+        Number(tie[3]) -
+        Number(tie[0]) * Number(scale[0]);
+
+      originY =
+        Number(tie[4]) +
+        Number(tie[1]) * Number(scale[1]);
+
+      pixelX = Number(scale[0]);
+      pixelY = -Number(scale[1]);
+
     }
 
+    /*
+      RESPALDO DE GEOREFERENCIACIÓN:
+      Valores comprobados en las propiedades de QGIS
+      para temp_celsius_nuevo.tif.
+
+      CRS: EPSG:9377
+      Origen: 4981072.2937, 2351729.5168
+      Tamaño de píxel: 69.9549203, -69.9549203
+
+      Se usan únicamente si el TIFF no expone sus
+      etiquetas geográficas a GeoTIFF.js.
+    */
+
+    if (
+      !Number.isFinite(originX) ||
+      !Number.isFinite(originY) ||
+      !Number.isFinite(pixelX) ||
+      !Number.isFinite(pixelY) ||
+      pixelX === 0 ||
+      pixelY === 0
+    ) {
+
+      console.warn(
+        "No se pudieron leer las etiquetas geográficas. Se aplican los valores verificados en QGIS."
+      );
+
+      originX = 4981072.2937;
+      originY = 2351729.5168;
+
+      pixelX = 69.9549203252;
+      pixelY = -69.9549203390;
+    }
+
+    lstOrigin = [originX, originY];
+    lstResolution = [pixelX, pixelY];
+
+    console.log("===== GEOTIFF LST =====");
+    console.log("Archivo:", LST_TIFF);
+    console.log("Dimensiones:", width, height);
+    console.log("Origen:", lstOrigin);
+    console.log("Resolución:", lstResolution);
+    console.log("ModelTiepoint:", tags.ModelTiepoint);
+    console.log("ModelPixelScale:", tags.ModelPixelScale);
+    console.log("ModelTransformation:", tags.ModelTransformation);
+    console.log("GeoKeys:", lstImage.getGeoKeys?.());
+    console.log("=======================");
+
+    // Obtener NoData
     try {
       const nd = lstImage.getGDALNoData();
 
-      if (nd !== null && nd !== undefined && nd !== "") {
+      if (
+        nd !== null &&
+        nd !== undefined &&
+        nd !== ""
+      ) {
         lstNoData = Number(nd);
       }
 
@@ -928,10 +981,12 @@ async function cargarRasterLST() {
       lstNoData = null;
     }
 
+    // Calcular temperaturas mínimas y máximas
     let min = Infinity;
     let max = -Infinity;
 
     for (let i = 0; i < lstValues.length; i++) {
+
       const value = Number(lstValues[i]);
 
       if (!Number.isFinite(value)) continue;
@@ -948,7 +1003,10 @@ async function cargarRasterLST() {
       if (value > max) max = value;
     }
 
-    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    if (
+      !Number.isFinite(min) ||
+      !Number.isFinite(max)
+    ) {
       throw new Error(
         "El raster no contiene temperaturas válidas."
       );
@@ -957,15 +1015,17 @@ async function cargarRasterLST() {
     lstMinValue = min;
     lstMaxValue = max;
 
-    const minX = lstOrigin[0];
-    const maxY = lstOrigin[1];
+    // Extensión espacial del raster
+    const minX = originX;
+    const maxY = originY;
 
     const maxX =
-      minX + width * lstResolution[0];
+      minX + width * pixelX;
 
     const minY =
-      maxY + height * lstResolution[1];
+      maxY + height * pixelY;
 
+    // Transformación de EPSG:9377 a EPSG:4326
     const sw = proj4(
       "EPSG:9377",
       "EPSG:4326",
@@ -983,13 +1043,24 @@ async function cargarRasterLST() {
       [ne[1], ne[0]]
     ];
 
+    // Crear visualización térmica
     crearImagenTermica(width, height);
 
-    document.getElementById("lstMin").textContent =
-      `${lstMinValue.toFixed(1)} °C`;
+    const minElement =
+      document.getElementById("lstMin");
 
-    document.getElementById("lstMax").textContent =
-      `${lstMaxValue.toFixed(1)} °C`;
+    const maxElement =
+      document.getElementById("lstMax");
+
+    if (minElement) {
+      minElement.textContent =
+        `${lstMinValue.toFixed(1)} °C`;
+    }
+
+    if (maxElement) {
+      maxElement.textContent =
+        `${lstMaxValue.toFixed(1)} °C`;
+    }
 
     lstLoaded = true;
     lstLoading = false;
@@ -998,9 +1069,19 @@ async function cargarRasterLST() {
       info.textContent = t("lst_on");
     }
 
+    console.log(
+      "Raster LST cargado correctamente.",
+      {
+        minimo: lstMinValue,
+        maximo: lstMaxValue,
+        bounds: lstBounds
+      }
+    );
+
     return true;
 
   } catch (error) {
+
     console.error(
       "Error cargando el raster LST:",
       error
@@ -1442,11 +1523,6 @@ function recalcularEscenario() {
 
   pintarMarcadores();
 
-  /*
-    Actualiza el escenario actual en PostgreSQL.
-    Si todavía no existe ID, no realiza ninguna solicitud.
-  */
-
   actualizarBusquedaHistorial();
 }
 
@@ -1749,11 +1825,6 @@ document.getElementById("btnGuest").onclick = () => {
 document.getElementById("btnLogout").onclick = () => {
   localStorage.removeItem("sig_user");
 
-  /*
-    Se desvincula el registro actual.
-    El historial guardado en PostgreSQL permanece.
-  */
-
   historialActualId = null;
 
   showApp(false);
@@ -1824,11 +1895,6 @@ document.getElementById("btnBuffer").onclick = async () => {
     return alert(t("bad_radius"));
   }
 
-  /*
-    Se desvincula la búsqueda anterior.
-    Cada nueva búsqueda tendrá su propio registro.
-  */
-
   historialActualId = null;
 
   bufferLayer.clearLayers();
@@ -1850,11 +1916,6 @@ document.getElementById("btnBuffer").onclick = async () => {
   actualizarRanking();
 
   recalcularEscenario();
-
-  /*
-    Se guarda la búsqueda inicial en PostgreSQL.
-    Las modificaciones posteriores actualizan este registro.
-  */
 
   await guardarNuevaBusquedaHistorial(r);
 };
@@ -1891,11 +1952,6 @@ document.getElementById("chartType").onchange = () =>
 /* Limpiar análisis */
 
 document.getElementById("btnClear").onclick = () => {
-  /*
-    Se desvincula el registro actual.
-    No se elimina el historial de PostgreSQL.
-  */
-
   historialActualId = null;
 
   bufferLayer.clearLayers();
