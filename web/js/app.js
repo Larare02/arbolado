@@ -1,4 +1,13 @@
-/* ========== Idiomas (10) ========== */
+/* =========================================================
+   CANOPY IMPACT - SIG ARBOLADO BUCARAMANGA
+   Universidad del Valle - EICG
+   Raster LST: GeoTIFF Float64 en EPSG:9377
+   Visualización y consulta en Leaflet mediante Proj4js
+   Integración PostgreSQL: historial de búsquedas y escenarios
+   ========================================================= */
+
+/* ========== IDIOMAS (10) ========== */
+
 const LANGS = [
   { code: "es", label: "Español" },
   { code: "en", label: "English" },
@@ -57,10 +66,17 @@ const I18N = {
     before: "Antes",
     after: "Después",
     thermal_title: "LST (temperatura)",
-    thermal_hint: "Capa LST ECOSTRESS como contexto térmico sobre el área de estudio.",
+    thermal_hint: "Temperatura superficial del suelo en grados Celsius.",
     layer_lst: "Mostrar LST",
-    lst_on: "LST ECOSTRESS · contexto",
-    lst_off: "LST: apagado",
+    lst_on: "LST: activa · temperatura en °C",
+    lst_off: "LST: apagada",
+    lst_loading: "Cargando raster térmico...",
+    lst_error: "No se pudo cargar el GeoTIFF. Revisa la ruta del archivo.",
+    lst_legend: "Temperatura superficial (°C)",
+    lst_click: "Haz clic sobre el raster para consultar la temperatura.",
+    lst_outside: "El punto está fuera de la cobertura del raster.",
+    lst_nodata: "No hay dato de temperatura en este píxel.",
+    lst_value: "Temperatura superficial",
     chart_title: "Gráfico de copa",
     rank_title: "Ranking",
     layers_title: "Capas",
@@ -92,6 +108,7 @@ const I18N = {
       { el: "export", title: "Exportar", text: "CSV, GeoJSON o capturas." }
     ]
   },
+
   en: {
     login_title: "Canopy Impact",
     login_sub: "Spatial simulation of tree-removal impacts",
@@ -136,10 +153,17 @@ const I18N = {
     before: "Before",
     after: "After",
     thermal_title: "LST (temperature)",
-    thermal_hint: "ECOSTRESS LST layer as thermal context over the study area.",
+    thermal_hint: "Land surface temperature in degrees Celsius.",
     layer_lst: "Show LST",
-    lst_on: "ECOSTRESS LST · context",
+    lst_on: "LST: active · temperature in °C",
     lst_off: "LST: off",
+    lst_loading: "Loading thermal raster...",
+    lst_error: "Could not load GeoTIFF. Check the file path.",
+    lst_legend: "Land surface temperature (°C)",
+    lst_click: "Click on the raster to query temperature.",
+    lst_outside: "Point is outside raster coverage.",
+    lst_nodata: "No temperature value at this pixel.",
+    lst_value: "Land surface temperature",
     chart_title: "Canopy chart",
     rank_title: "Ranking",
     layers_title: "Layers",
@@ -192,7 +216,7 @@ I18N.fr = {
   buffer_hint: "Clic sur la carte = centre du chantier.",
   radius: "Rayon",
   meters: "mètres",
-  hectares: "hectares",
+  hectares: "hectáreas",
   center: "Centre (WGS84)",
   find_trees: "Chercher",
   clear: "Effacer",
@@ -203,10 +227,17 @@ I18N.fr = {
   before: "Avant",
   after: "Après",
   thermal_title: "LST (température)",
-  thermal_hint: "Couche LST ECOSTRESS en contexte thermique.",
+  thermal_hint: "Température de surface en degrés Celsius.",
   layer_lst: "Afficher LST",
-  lst_on: "LST ECOSTRESS · contexte",
-  lst_off: "LST: off",
+  lst_on: "LST : active · température en °C",
+  lst_off: "LST : désactivée",
+  lst_loading: "Chargement du raster thermique...",
+  lst_error: "Impossible de charger le GeoTIFF.",
+  lst_legend: "Température de surface (°C)",
+  lst_click: "Cliquez sur le raster pour consulter la température.",
+  lst_outside: "Point hors de la couverture du raster.",
+  lst_nodata: "Aucune donnée pour ce pixel.",
+  lst_value: "Température de surface",
   chart_title: "Graphique",
   rank_title: "Classement",
   layers_title: "Couches",
@@ -228,13 +259,108 @@ I18N.fr = {
   done: "OK"
 };
 
-I18N.pt = { ...I18N.en, tab_login: "Entrar", tab_register: "Criar conta", guest: "Convidado", enter: "Entrar", create: "Criar", help: "Guia", logout: "Sair", street: "Rua 3D", find_trees: "Buscar", clear: "Limpar", lang_title: "Idioma", chart_label: "Área de copa (m²)", layer_lst: "Mostrar LST", lst_on: "LST · contexto", lst_off: "LST: off" };
-I18N.zh = { ...I18N.en, tab_login: "登录", tab_register: "注册", guest: "访客", enter: "进入", create: "创建", help: "指南", logout: "退出", street: "街景3D", find_trees: "查找", clear: "清除", lang_title: "语言", layer_lst: "显示LST" };
-I18N.hi = { ...I18N.en, tab_login: "साइन इन", tab_register: "खाता बनाएँ", guest: "अतिथि", enter: "प्रवेश", help: "गाइड", logout: "लॉग आउट", street: "स्ट्रीट 3D", find_trees: "खोजें", clear: "साफ़", lang_title: "भाषा" };
-I18N.ar = { ...I18N.en, tab_login: "تسجيل الدخول", tab_register: "إنشاء حساب", guest: "زائر", enter: "دخول", help: "دليل", logout: "خروج", street: "شارع 3D", find_trees: "بحث", clear: "مسح", lang_title: "اللغة" };
-I18N.ru = { ...I18N.en, tab_login: "Вход", tab_register: "Регистрация", guest: "Гость", enter: "Войти", help: "Гид", logout: "Выйти", street: "Улица 3D", find_trees: "Найти", clear: "Очистить", lang_title: "Язык" };
-I18N.de = { ...I18N.en, tab_login: "Anmelden", tab_register: "Konto erstellen", guest: "Gast", enter: "Eintritt", help: "Hilfe", logout: "Abmelden", street: "Straße 3D", find_trees: "Suchen", clear: "Löschen", lang_title: "Sprache" };
-I18N.ja = { ...I18N.en, tab_login: "ログイン", tab_register: "登録", guest: "ゲスト", enter: "入る", help: "ガイド", logout: "ログアウト", street: "ストリート3D", find_trees: "検索", clear: "クリア", lang_title: "言語" };
+I18N.pt = {
+  ...I18N.en,
+  tab_login: "Entrar",
+  tab_register: "Criar conta",
+  guest: "Convidado",
+  enter: "Entrar",
+  create: "Criar",
+  help: "Guia",
+  logout: "Sair",
+  street: "Rua 3D",
+  find_trees: "Buscar",
+  clear: "Limpar",
+  lang_title: "Idioma",
+  chart_label: "Área de copa (m²)",
+  layer_lst: "Mostrar LST"
+};
+
+I18N.zh = {
+  ...I18N.en,
+  tab_login: "登录",
+  tab_register: "注册",
+  guest: "访客",
+  enter: "进入",
+  create: "创建",
+  help: "指南",
+  logout: "退出",
+  street: "街景3D",
+  find_trees: "查找",
+  clear: "清除",
+  lang_title: "语言",
+  layer_lst: "显示LST"
+};
+
+I18N.hi = {
+  ...I18N.en,
+  tab_login: "साइन इन",
+  tab_register: "खाता बनाएँ",
+  guest: "अतिथि",
+  enter: "प्रवेश",
+  help: "गाइड",
+  logout: "लॉग आउट",
+  street: "स्ट्रीट 3D",
+  find_trees: "खोजें",
+  clear: "साफ़",
+  lang_title: "भाषा"
+};
+
+I18N.ar = {
+  ...I18N.en,
+  tab_login: "تسجيل الدخول",
+  tab_register: "إنشاء حساب",
+  guest: "زائر",
+  enter: "دخول",
+  help: "دليل",
+  logout: "خروج",
+  street: "شارع 3D",
+  find_trees: "بحث",
+  clear: "مسح",
+  lang_title: "اللغة"
+};
+
+I18N.ru = {
+  ...I18N.en,
+  tab_login: "Вход",
+  tab_register: "Регистрация",
+  guest: "Гость",
+  enter: "Войти",
+  help: "Гид",
+  logout: "Выйти",
+  street: "Улица 3D",
+  find_trees: "Найти",
+  clear: "Очистить",
+  lang_title: "Язык"
+};
+
+I18N.de = {
+  ...I18N.en,
+  tab_login: "Anmelden",
+  tab_register: "Konto erstellen",
+  guest: "Gast",
+  enter: "Eintritt",
+  help: "Hilfe",
+  logout: "Abmelden",
+  street: "Straße 3D",
+  find_trees: "Suchen",
+  clear: "Löschen",
+  lang_title: "Sprache"
+};
+
+I18N.ja = {
+  ...I18N.en,
+  tab_login: "ログイン",
+  tab_register: "登録",
+  guest: "ゲスト",
+  enter: "入る",
+  help: "ガイド",
+  logout: "ログアウト",
+  street: "ストリート3D",
+  find_trees: "検索",
+  clear: "クリア",
+  lang_title: "言語"
+};
 
 let lang = localStorage.getItem("sig_lang") || "es";
 
@@ -246,7 +372,11 @@ function fillLangSelects() {
   ["langSelect", "langSelectGate", "langSelectPanel"].forEach((id) => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    sel.innerHTML = LANGS.map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
+
+    sel.innerHTML = LANGS
+      .map((l) => `<option value="${l.code}">${l.label}</option>`)
+      .join("");
+
     sel.value = lang;
   });
 }
@@ -255,9 +385,14 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     const val = t(key);
-    if (typeof val === "string") el.innerHTML = val;
+
+    if (typeof val === "string") {
+      el.innerHTML = val;
+    }
   });
+
   fillLangSelects();
+
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 }
@@ -266,6 +401,7 @@ function setLang(code) {
   lang = code;
   localStorage.setItem("sig_lang", code);
   applyI18n();
+
   if (arbolesEnBuffer.length) {
     renderTreeList();
     actualizarRanking();
@@ -275,13 +411,16 @@ function setLang(code) {
 
 function fixText(s) {
   if (!s || typeof s !== "string") return s || "—";
+
   try {
     if (/Ã.|Â./.test(s)) return decodeURIComponent(escape(s));
   } catch (e) {}
+
   return s;
 }
 
-/* ========== Auth ========== */
+/* ========== AUTENTICACIÓN ========== */
+
 const USERS_KEY = "sig_users";
 
 function getUsers() {
@@ -291,28 +430,37 @@ function getUsers() {
     return [];
   }
 }
+
 function saveUsers(list) {
   localStorage.setItem(USERS_KEY, JSON.stringify(list));
 }
+
 function isLogged() {
   return !!localStorage.getItem("sig_user");
 }
+
 function setSession(u) {
   localStorage.setItem("sig_user", JSON.stringify(u));
 }
+
 function showAuthMsg(text, ok) {
   const el = document.getElementById("authMsg");
   if (!el) return;
+
   el.textContent = text || "";
   el.classList.toggle("ok", !!ok);
 }
+
 function showApp(show) {
   document.getElementById("loginGate").classList.toggle("hidden", show);
   document.getElementById("appShell").classList.toggle("hidden", !show);
+
   if (show) {
     const u = JSON.parse(localStorage.getItem("sig_user") || "{}");
     const who = document.getElementById("whoami");
+
     if (who) who.textContent = u.name || u.user || "";
+
     setTimeout(() => {
       try {
         map.invalidateSize();
@@ -320,39 +468,98 @@ function showApp(show) {
     }, 200);
   }
 }
+
 function switchAuthTab(mode) {
   const login = mode === "login";
+
   document.getElementById("tabLogin").classList.toggle("active", login);
   document.getElementById("tabRegister").classList.toggle("active", !login);
   document.getElementById("formLogin").classList.toggle("hidden", !login);
   document.getElementById("formRegister").classList.toggle("hidden", login);
+
   showAuthMsg("");
 }
 
-/* ========== Mapa + LST PNG (nombre real en GitHub: LST_ZA_.png) ========== */
-const LST_PNG = "data/LST_ZA_.png";
-const LST_BOUNDS = [
-  [7.071087, -73.171462],
-  [7.183160, -73.093539]
-];
+/* ========== SISTEMA DE COORDENADAS ========== */
+
+const PROJ_9377 =
+  "+proj=tmerc +lat_0=4 +lon_0=-73 +k=0.9992 " +
+  "+x_0=5000000 +y_0=2000000 +ellps=GRS80 " +
+  "+towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs";
+
+if (typeof proj4 !== "undefined") {
+  proj4.defs("EPSG:9377", PROJ_9377);
+}
+
+/* ========== MAPA Y CAPAS BASE ========== */
+
 const CENTER = [7.125, -73.119];
 
 const basemaps = {
-  osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OSM" }),
-  hot: L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© HOT" }),
-  cyclosm: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© CyclOSM" }),
-  esri_imagery: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
-  esri_topo: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
-  esri_streets: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
-  opentopo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenTopo" })
+  osm: L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { maxZoom: 19, attribution: "© OSM" }
+  ),
+
+  hot: L.tileLayer(
+    "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    { maxZoom: 19, attribution: "© HOT" }
+  ),
+
+  cyclosm: L.tileLayer(
+    "https://tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
+    { maxZoom: 19, attribution: "© CyclOSM" }
+  ),
+
+  esri_imagery: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "© Esri" }
+  ),
+
+  esri_topo: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "© Esri" }
+  ),
+
+  esri_streets: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "© Esri" }
+  ),
+
+  opentopo: L.tileLayer(
+    "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    { maxZoom: 17, attribution: "© OpenTopo" }
+  )
 };
 
-const map = L.map("map", { center: CENTER, zoom: 14 });
+const map = L.map("map", {
+  center: CENTER,
+  zoom: 14
+});
+
 let currentBasemap = basemaps.esri_imagery.addTo(map);
+
 const arbolesLayer = L.layerGroup().addTo(map);
 const bufferLayer = L.layerGroup().addTo(map);
 const seleccionLayer = L.layerGroup().addTo(map);
+
+/* ========== VARIABLES DEL RASTER TÉRMICO ========== */
+
+const LST_TIFF = "data/temp_celsius.tif";
+
 let lstLayer = null;
+let lstImage = null;
+let lstValues = null;
+let lstOrigin = null;
+let lstResolution = null;
+let lstBounds = null;
+let lstMinValue = null;
+let lstMaxValue = null;
+let lstNoData = null;
+let lstLoading = false;
+let lstLoaded = false;
+
+/* ========== VARIABLES GENERALES ========== */
 
 let centerMarker = null;
 let centerLatLng = null;
@@ -361,38 +568,721 @@ let arbolesEnBuffer = [];
 let idsARemover = new Set();
 let chartCopa = null;
 
+/* =========================================================
+   CONEXIÓN CON BACKEND Y POSTGRESQL
+   ========================================================= */
+
+const API_HISTORIAL = "http://localhost:3000/api";
+
+let historialActualId = null;
+
+/*
+  Obtiene el usuario de la sesión local.
+  No se envían contraseñas a PostgreSQL.
+*/
+
+function obtenerUsuarioHistorial() {
+  try {
+    const dato = localStorage.getItem("sig_user");
+
+    if (!dato) return "invitado";
+
+    const usuario = JSON.parse(dato);
+
+    if (typeof usuario === "string") {
+      return usuario;
+    }
+
+    return (
+      usuario.nombre ||
+      usuario.name ||
+      usuario.username ||
+      usuario.usuario ||
+      usuario.user ||
+      usuario.email ||
+      "invitado"
+    );
+
+  } catch (error) {
+    return localStorage.getItem("sig_user") || "invitado";
+  }
+}
+
+/*
+  Calcula las métricas del escenario actual.
+
+  El área corresponde a la suma de las áreas individuales
+  de copa de los árboles. No representa una unión geométrica.
+*/
+
+function calcularDatosParaHistorial() {
+  const nA = arbolesEnBuffer.length;
+
+  const areaAntes = arbolesEnBuffer.reduce(
+    (suma, feature) =>
+      suma + (Number(feature.properties?.area_copa_m2) || 0),
+    0
+  );
+
+  const quedan = arbolesEnBuffer.filter(
+    (feature, i) =>
+      !idsARemover.has(
+        treeId(feature.properties || {}, i)
+      )
+  );
+
+  const nD = quedan.length;
+
+  const areaDespues = quedan.reduce(
+    (suma, feature) =>
+      suma + (Number(feature.properties?.area_copa_m2) || 0),
+    0
+  );
+
+  const perdida = Math.max(0, areaAntes - areaDespues);
+
+  const porcentaje =
+    areaAntes > 0
+      ? (perdida / areaAntes) * 100
+      : 0;
+
+  return {
+    arboles_encontrados: nA,
+    arboles_seleccionados_tala: nA - nD,
+    area_copa_antes_m2: areaAntes,
+    area_copa_despues_m2: areaDespues,
+    perdida_copa_m2: perdida,
+    porcentaje_perdida: porcentaje
+  };
+}
+
+/*
+  CREA un registro nuevo por cada búsqueda.
+
+  CORRECCIÓN:
+  Después de recibir el ID de PostgreSQL, actualiza el registro
+  con las métricas más recientes. Esto evita perder cambios
+  realizados mientras se ejecutaba el POST.
+*/
+
+async function guardarNuevaBusquedaHistorial(radio) {
+  try {
+    if (!centerLatLng) return;
+
+    const datos = calcularDatosParaHistorial();
+
+    const respuesta = await fetch(
+      `${API_HISTORIAL}/historial`,
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          usuario: obtenerUsuarioHistorial(),
+          tipo_busqueda: "buffer",
+          latitud: centerLatLng.lat,
+          longitud: centerLatLng.lng,
+          radio_metros: radio,
+
+          ...datos,
+
+          observaciones:
+            "Área calculada como suma de áreas de copa por árbol; no corresponde a una unión geométrica."
+        })
+      }
+    );
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(
+        resultado.error || "Error guardando búsqueda"
+      );
+    }
+
+    if (!resultado.id_busqueda) {
+      throw new Error(
+        "El servidor no devolvió el identificador del historial."
+      );
+    }
+
+    historialActualId = resultado.id_busqueda;
+
+    console.log(
+      "Búsqueda guardada en PostgreSQL. ID:",
+      historialActualId
+    );
+
+    /*
+      Sincroniza cualquier cambio de selección realizado
+      mientras se guardaba el registro inicial.
+    */
+
+    await actualizarBusquedaHistorial();
+
+  } catch (error) {
+    console.error(
+      "No se pudo guardar el historial:",
+      error
+    );
+
+    historialActualId = null;
+
+    alert(
+      "El análisis se realizó, pero no se pudo guardar en PostgreSQL. Verifica que el backend esté activo."
+    );
+  }
+}
+
+/*
+  ACTUALIZA el registro correspondiente a la búsqueda actual.
+  No crea registros adicionales.
+*/
+
+async function actualizarBusquedaHistorial() {
+  if (!historialActualId) return;
+
+  try {
+    const datos = calcularDatosParaHistorial();
+
+    const respuesta = await fetch(
+      `${API_HISTORIAL}/historial/${historialActualId}`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(datos)
+      }
+    );
+
+    if (!respuesta.ok) {
+      const resultado = await respuesta.json().catch(() => ({}));
+
+      throw new Error(
+        resultado.error || "No se pudo actualizar el escenario"
+      );
+    }
+
+    console.log(
+      "Escenario actualizado en PostgreSQL."
+    );
+
+  } catch (error) {
+    console.error(
+      "Error actualizando el historial:",
+      error
+    );
+  }
+}
+
+/*
+  Comprueba el estado de la API.
+*/
+
+async function comprobarConexionAPI() {
+  try {
+    const respuesta = await fetch(
+      `${API_HISTORIAL}/health`
+    );
+
+    const resultado = await respuesta.json();
+
+    console.log("Estado de la API:", resultado);
+
+    return resultado;
+
+  } catch (error) {
+    console.error(
+      "No se pudo contactar el backend:",
+      error
+    );
+
+    return null;
+  }
+}
+
+/* ========== FUNCIONES DE ÁRBOLES ========== */
+
 function treeId(p, i) {
-  return String(p.id_arbol ?? p.objectid ?? p.OBJECTID ?? `tmp-${i}`);
+  return String(
+    p.id_arbol ??
+    p.objectid ??
+    p.OBJECTID ??
+    `tmp-${i}`
+  );
 }
+
 function radiusMeters() {
-  const v = Number(document.getElementById("bufferValue").value);
-  const u = document.getElementById("bufferUnit").value;
+  const v = Number(
+    document.getElementById("bufferValue").value
+  );
+
+  const u =
+    document.getElementById("bufferUnit").value;
+
   if (!v || v <= 0) return null;
-  return u === "m" ? v : Math.sqrt((v * 10000) / Math.PI);
+
+  return u === "m"
+    ? v
+    : Math.sqrt((v * 10000) / Math.PI);
 }
+
 function popupHtml(p) {
-  return `<strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>${fixText(p.nom_cient) || "—"}<br/>ID: ${
-    p.id_arbol || p.objectid || "—"
-  }<br/>${p.area_copa_m2 != null ? Number(p.area_copa_m2).toFixed(1) + " m²" : "—"}`;
+  return `
+    <strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>
+    ${fixText(p.nom_cient) || "—"}<br/>
+    ID: ${p.id_arbol || p.objectid || "—"}<br/>
+    ${
+      p.area_copa_m2 != null
+        ? Number(p.area_copa_m2).toFixed(1) + " m²"
+        : "—"
+    }
+  `;
 }
+
 function featuresInBuffer(latlng, r) {
   if (!arbolesData?.features) return [];
+
   return arbolesData.features.filter((f) => {
     if (f.geometry?.type !== "Point") return false;
+
     const [lng, lat] = f.geometry.coordinates;
-    return map.distance(latlng, L.latLng(lat, lng)) <= r;
+
+    return map.distance(
+      latlng,
+      L.latLng(lat, lng)
+    ) <= r;
   });
 }
 
+/* =========================================================
+   RASTER LST - CARGA DEL GEOTIFF
+   ========================================================= */
+
+async function cargarRasterLST() {
+  if (lstLoaded) return true;
+  if (lstLoading) return false;
+
+  lstLoading = true;
+
+  const info = document.getElementById("lstInfo");
+
+  if (info) {
+    info.textContent = t("lst_loading");
+  }
+
+  try {
+    if (typeof GeoTIFF === "undefined") {
+      throw new Error(
+        "La biblioteca GeoTIFF no está disponible."
+      );
+    }
+
+    if (typeof proj4 === "undefined") {
+      throw new Error(
+        "La biblioteca Proj4js no está disponible."
+      );
+    }
+
+    /*
+      El GeoTIFF original conserva EPSG:9377.
+      No se reproyecta ni se modifica.
+    */
+
+    const tiff = await GeoTIFF.fromUrl(LST_TIFF);
+
+    lstImage = await tiff.getImage();
+
+    const rasters = await lstImage.readRasters({
+      interleave: false
+    });
+
+    lstValues = rasters[0];
+
+    lstOrigin = lstImage.getOrigin();
+    lstResolution = lstImage.getResolution();
+
+    const width = lstImage.getWidth();
+    const height = lstImage.getHeight();
+
+    if (!lstOrigin || !lstResolution) {
+      throw new Error(
+        "El GeoTIFF no contiene georreferenciación válida."
+      );
+    }
+
+    try {
+      const nd = lstImage.getGDALNoData();
+
+      if (nd !== null && nd !== undefined && nd !== "") {
+        lstNoData = Number(nd);
+      }
+
+    } catch (e) {
+      lstNoData = null;
+    }
+
+    let min = Infinity;
+    let max = -Infinity;
+
+    for (let i = 0; i < lstValues.length; i++) {
+      const value = Number(lstValues[i]);
+
+      if (!Number.isFinite(value)) continue;
+
+      if (
+        lstNoData !== null &&
+        Number.isFinite(lstNoData) &&
+        value === lstNoData
+      ) {
+        continue;
+      }
+
+      if (value < min) min = value;
+      if (value > max) max = value;
+    }
+
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+      throw new Error(
+        "El raster no contiene temperaturas válidas."
+      );
+    }
+
+    lstMinValue = min;
+    lstMaxValue = max;
+
+    const minX = lstOrigin[0];
+    const maxY = lstOrigin[1];
+
+    const maxX =
+      minX + width * lstResolution[0];
+
+    const minY =
+      maxY + height * lstResolution[1];
+
+    const sw = proj4(
+      "EPSG:9377",
+      "EPSG:4326",
+      [minX, minY]
+    );
+
+    const ne = proj4(
+      "EPSG:9377",
+      "EPSG:4326",
+      [maxX, maxY]
+    );
+
+    lstBounds = [
+      [sw[1], sw[0]],
+      [ne[1], ne[0]]
+    ];
+
+    crearImagenTermica(width, height);
+
+    document.getElementById("lstMin").textContent =
+      `${lstMinValue.toFixed(1)} °C`;
+
+    document.getElementById("lstMax").textContent =
+      `${lstMaxValue.toFixed(1)} °C`;
+
+    lstLoaded = true;
+    lstLoading = false;
+
+    if (info) {
+      info.textContent = t("lst_on");
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      "Error cargando el raster LST:",
+      error
+    );
+
+    lstLoading = false;
+
+    if (info) {
+      info.textContent =
+        `${t("lst_error")} ${error.message || ""}`;
+    }
+
+    throw error;
+  }
+}
+
+/* =========================================================
+   RASTER LST - ESCALA DE COLORES
+   ========================================================= */
+
+const LST_COLORS = [
+  { p: 0.00, c: [49, 54, 149] },
+  { p: 0.17, c: [69, 117, 180] },
+  { p: 0.33, c: [116, 173, 209] },
+  { p: 0.50, c: [171, 217, 163] },
+  { p: 0.67, c: [254, 224, 144] },
+  { p: 0.83, c: [244, 109, 67] },
+  { p: 1.00, c: [165, 0, 38] }
+];
+
+function colorTemperatura(value) {
+  const range = lstMaxValue - lstMinValue;
+
+  let p = range > 0
+    ? (value - lstMinValue) / range
+    : 0.5;
+
+  p = Math.max(0, Math.min(1, p));
+
+  let lower = LST_COLORS[0];
+  let upper = LST_COLORS[LST_COLORS.length - 1];
+
+  for (let i = 0; i < LST_COLORS.length - 1; i++) {
+    if (
+      p >= LST_COLORS[i].p &&
+      p <= LST_COLORS[i + 1].p
+    ) {
+      lower = LST_COLORS[i];
+      upper = LST_COLORS[i + 1];
+      break;
+    }
+  }
+
+  const localP =
+    (p - lower.p) /
+    (upper.p - lower.p || 1);
+
+  const r = Math.round(
+    lower.c[0] +
+    (upper.c[0] - lower.c[0]) * localP
+  );
+
+  const g = Math.round(
+    lower.c[1] +
+    (upper.c[1] - lower.c[1]) * localP
+  );
+
+  const b = Math.round(
+    lower.c[2] +
+    (upper.c[2] - lower.c[2]) * localP
+  );
+
+  return [r, g, b];
+}
+
+/* =========================================================
+   RASTER LST - CONSTRUCCIÓN DE IMAGEN
+   ========================================================= */
+
+function crearImagenTermica(width, height) {
+  const canvas = document.createElement("canvas");
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+
+  const imageData = ctx.createImageData(
+    width,
+    height
+  );
+
+  for (let i = 0; i < lstValues.length; i++) {
+    const value = Number(lstValues[i]);
+    const index = i * 4;
+
+    const valido =
+      Number.isFinite(value) &&
+      !(
+        lstNoData !== null &&
+        Number.isFinite(lstNoData) &&
+        value === lstNoData
+      );
+
+    if (!valido) {
+      imageData.data[index + 3] = 0;
+      continue;
+    }
+
+    const rgb = colorTemperatura(value);
+
+    imageData.data[index] = rgb[0];
+    imageData.data[index + 1] = rgb[1];
+    imageData.data[index + 2] = rgb[2];
+    imageData.data[index + 3] = 190;
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+
+  const imageUrl = canvas.toDataURL("image/png");
+
+  lstLayer = L.imageOverlay(
+    imageUrl,
+    lstBounds,
+    {
+      opacity: 0.82,
+      interactive: false,
+      zIndex: 400
+    }
+  );
+}
+
+/* =========================================================
+   RASTER LST - CONSULTA DE TEMPERATURA
+   ========================================================= */
+
+function consultarTemperatura(latlng) {
+  if (!lstLoaded || !lstImage || !lstValues) {
+    return {
+      estado: "no_cargado"
+    };
+  }
+
+  const projected = proj4(
+    "EPSG:4326",
+    "EPSG:9377",
+    [latlng.lng, latlng.lat]
+  );
+
+  const x = projected[0];
+  const y = projected[1];
+
+  const width = lstImage.getWidth();
+  const height = lstImage.getHeight();
+
+  const col = Math.floor(
+    (x - lstOrigin[0]) / lstResolution[0]
+  );
+
+  const row = Math.floor(
+    (y - lstOrigin[1]) / lstResolution[1]
+  );
+
+  if (
+    col < 0 ||
+    row < 0 ||
+    col >= width ||
+    row >= height
+  ) {
+    return {
+      estado: "fuera"
+    };
+  }
+
+  const index = row * width + col;
+  const value = Number(lstValues[index]);
+
+  if (
+    !Number.isFinite(value) ||
+    (
+      lstNoData !== null &&
+      Number.isFinite(lstNoData) &&
+      value === lstNoData
+    )
+  ) {
+    return {
+      estado: "nodata"
+    };
+  }
+
+  return {
+    estado: "ok",
+    temperatura: value,
+    fila: row,
+    columna: col,
+    x: x,
+    y: y
+  };
+}
+
+function mostrarConsultaTemperatura(latlng) {
+  if (!document.getElementById("chkLst").checked) {
+    return;
+  }
+
+  const resultado = consultarTemperatura(latlng);
+  const query = document.getElementById("lstQuery");
+
+  if (resultado.estado === "no_cargado") return;
+
+  if (resultado.estado === "fuera") {
+    if (query) {
+      query.textContent = t("lst_outside");
+    }
+
+    L.popup()
+      .setLatLng(latlng)
+      .setContent(t("lst_outside"))
+      .openOn(map);
+
+    return;
+  }
+
+  if (resultado.estado === "nodata") {
+    if (query) {
+      query.textContent = t("lst_nodata");
+    }
+
+    L.popup()
+      .setLatLng(latlng)
+      .setContent(t("lst_nodata"))
+      .openOn(map);
+
+    return;
+  }
+
+  const temp = resultado.temperatura.toFixed(2);
+
+  if (query) {
+    query.textContent =
+      `${t("lst_value")}: ${temp} °C`;
+  }
+
+  const contenido = `
+    <div class="lst-popup">
+      <strong>${temp} °C</strong><br/>
+      ${t("lst_value")}<br/>
+      <small>Fila: ${resultado.fila + 1} · Columna: ${resultado.columna + 1}</small>
+    </div>
+  `;
+
+  L.popup()
+    .setLatLng(latlng)
+    .setContent(contenido)
+    .openOn(map);
+}
+
+/* =========================================================
+   GRÁFICO DE COBERTURA DE COPA
+   ========================================================= */
+
 function actualizarGrafico(a, b) {
   const ctx = document.getElementById("chartCopa");
+
   if (!ctx || typeof Chart === "undefined") return;
-  const tipo = document.getElementById("chartType").value || "bar";
-  if (chartCopa) chartCopa.destroy();
+
+  const tipo =
+    document.getElementById("chartType").value || "bar";
+
+  if (chartCopa) {
+    chartCopa.destroy();
+  }
+
   chartCopa = new Chart(ctx, {
     type: tipo,
+
     data: {
-      labels: [t("before"), t("after")],
+      labels: [
+        t("before"),
+        t("after")
+      ],
+
       datasets: [
         {
           label: t("chart_label"),
@@ -403,40 +1293,81 @@ function actualizarGrafico(a, b) {
         }
       ]
     },
+
     options: {
       responsive: true,
+
       plugins: {
-        legend: { display: true, labels: { color: "#c5d0dc" } },
-        title: { display: true, text: t("chart_label"), color: "#e8eef4" },
+        legend: {
+          display: true,
+          labels: {
+            color: "#c5d0dc"
+          }
+        },
+
+        title: {
+          display: true,
+          text: t("chart_label"),
+          color: "#e8eef4"
+        },
+
         tooltip: {
           callbacks: {
-            label: (c) => `${Number(c.raw).toFixed(1)} m²`
+            label: (c) =>
+              `${Number(c.raw).toFixed(1)} m²`
           }
         }
       },
+
       scales:
         tipo === "doughnut"
           ? {}
           : {
               y: {
                 beginAtZero: true,
-                title: { display: true, text: "m²", color: "#9aa8b8" },
-                ticks: { color: "#9aa8b8" },
-                grid: { color: "#2a3645" }
+
+                title: {
+                  display: true,
+                  text: "m²",
+                  color: "#9aa8b8"
+                },
+
+                ticks: {
+                  color: "#9aa8b8"
+                },
+
+                grid: {
+                  color: "#2a3645"
+                }
               },
-              x: { ticks: { color: "#9aa8b8" }, grid: { color: "#2a3645" } }
+
+              x: {
+                ticks: {
+                  color: "#9aa8b8"
+                },
+
+                grid: {
+                  color: "#2a3645"
+                }
+              }
             }
     }
   });
 }
 
+/* ========== MARCADORES DE ÁRBOLES SELECCIONADOS ========== */
+
 function pintarMarcadores() {
   seleccionLayer.clearLayers();
+
   arbolesEnBuffer.forEach((f, i) => {
     const p = f.properties || {};
     const id = treeId(p, i);
+
     const [lng, lat] = f.geometry.coordinates;
+
     const marcado = idsARemover.has(id);
+
     const m = L.circleMarker([lat, lng], {
       radius: 7,
       color: marcado ? "#e8590c" : "#1f6b4a",
@@ -444,351 +1375,852 @@ function pintarMarcadores() {
       fillColor: marcado ? "#ffb38a" : "#3f9b6a",
       fillOpacity: 0.9
     })
-      .bindPopup(popupHtml(p) + `<br/><em>${marcado ? t("marked") : t("kept")}</em>`)
+      .bindPopup(
+        popupHtml(p) +
+        `<br/><em>${marcado ? t("marked") : t("kept")}</em>`
+      )
       .addTo(seleccionLayer);
+
     m.on("click", (ev) => {
       L.DomEvent.stopPropagation(ev);
-      if (idsARemover.has(id)) idsARemover.delete(id);
-      else idsARemover.add(id);
+
+      if (idsARemover.has(id)) {
+        idsARemover.delete(id);
+      } else {
+        idsARemover.add(id);
+      }
+
       renderTreeList();
       recalcularEscenario();
     });
   });
 }
 
+/* ========== RECÁLCULO DEL ESCENARIO ========== */
+
 function recalcularEscenario() {
   const nA = arbolesEnBuffer.length;
-  const sA = arbolesEnBuffer.reduce((a, f) => a + (Number(f.properties?.area_copa_m2) || 0), 0);
-  const quedan = arbolesEnBuffer.filter((f, i) => !idsARemover.has(treeId(f.properties || {}, i)));
+
+  const sA = arbolesEnBuffer.reduce(
+    (a, f) =>
+      a + (Number(f.properties?.area_copa_m2) || 0),
+    0
+  );
+
+  const quedan = arbolesEnBuffer.filter(
+    (f, i) =>
+      !idsARemover.has(
+        treeId(f.properties || {}, i)
+      )
+  );
+
   const nD = quedan.length;
-  const sD = quedan.reduce((a, f) => a + (Number(f.properties?.area_copa_m2) || 0), 0);
-  const pct = sA > 0 ? ((sD - sA) / sA) * 100 : 0;
-  document.getElementById("statAntes").innerHTML = `<strong>${nA}</strong><br/>${sA.toFixed(1)} m²`;
-  document.getElementById("statDespues").innerHTML = `<strong>${nD}</strong><br/>${sD.toFixed(1)} m²`;
-  document.getElementById("statDelta").textContent = `Δ: ${nD - nA} · ${(sD - sA).toFixed(1)} m² (${pct.toFixed(1)} %)`;
+
+  const sD = quedan.reduce(
+    (a, f) =>
+      a + (Number(f.properties?.area_copa_m2) || 0),
+    0
+  );
+
+  const perdida = Math.max(0, sA - sD);
+
+  const pct =
+    sA > 0
+      ? (perdida / sA) * 100
+      : 0;
+
+  document.getElementById("statAntes").innerHTML =
+    `<strong>${nA}</strong><br/>${sA.toFixed(1)} m²`;
+
+  document.getElementById("statDespues").innerHTML =
+    `<strong>${nD}</strong><br/>${sD.toFixed(1)} m²`;
+
+  document.getElementById("statDelta").textContent =
+    `Δ: ${nD - nA} · -${perdida.toFixed(1)} m² (${pct.toFixed(1)} % pérdida)`;
+
   actualizarGrafico(sA, sD);
+
   pintarMarcadores();
+
+  /*
+    Actualiza el escenario actual en PostgreSQL.
+    Si todavía no existe ID, no realiza ninguna solicitud.
+  */
+
+  actualizarBusquedaHistorial();
 }
+
+/* ========== LISTA DE ÁRBOLES ========== */
 
 function renderTreeList() {
   const box = document.getElementById("treeList");
+
   box.innerHTML = "";
+
   if (!arbolesEnBuffer.length) {
-    box.innerHTML = `<div class="tree-item">${t("no_trees")}</div>`;
+    box.innerHTML =
+      `<div class="tree-item">${t("no_trees")}</div>`;
+
     return;
   }
+
   arbolesEnBuffer.forEach((f, i) => {
     const p = f.properties || {};
     const id = treeId(p, i);
+
     const div = document.createElement("div");
+
     div.className = "tree-item";
-    div.innerHTML = `<input type="checkbox" id="t-${id}" data-id="${id}" ${
-      idsARemover.has(id) ? "checked" : ""
-    } />
-      <label for="t-${id}"><strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>${(
-      Number(p.area_copa_m2) || 0
-    ).toFixed(1)} m² · ${id}</label>`;
+
+    div.innerHTML = `
+      <input
+        type="checkbox"
+        id="t-${id}"
+        data-id="${id}"
+        ${idsARemover.has(id) ? "checked" : ""}
+      />
+
+      <label for="t-${id}">
+        <strong>${fixText(p.nom_comun) || "Tree"}</strong><br/>
+        ${(Number(p.area_copa_m2) || 0).toFixed(1)} m² · ${id}
+      </label>
+    `;
+
     box.appendChild(div);
   });
+
   box.querySelectorAll("input").forEach((chk) => {
     chk.addEventListener("change", () => {
       const id = chk.getAttribute("data-id");
-      if (chk.checked) idsARemover.add(id);
-      else idsARemover.delete(id);
+
+      if (chk.checked) {
+        idsARemover.add(id);
+      } else {
+        idsARemover.delete(id);
+      }
+
       recalcularEscenario();
     });
   });
 }
 
+/* ========== RANKING ========== */
+
 function actualizarRanking() {
   const top = [...arbolesEnBuffer]
-    .sort((a, b) => (Number(b.properties?.area_copa_m2) || 0) - (Number(a.properties?.area_copa_m2) || 0))
+    .sort(
+      (a, b) =>
+        (Number(b.properties?.area_copa_m2) || 0) -
+        (Number(a.properties?.area_copa_m2) || 0)
+    )
     .slice(0, 5);
+
   const ol = document.getElementById("rankingList");
+
   ol.innerHTML = "";
+
   top.forEach((f) => {
     const p = f.properties || {};
     const li = document.createElement("li");
-    li.textContent = `${fixText(p.nom_comun) || "Tree"} — ${(Number(p.area_copa_m2) || 0).toFixed(1)} m²`;
+
+    li.textContent =
+      `${fixText(p.nom_comun) || "Tree"} — ` +
+      `${(Number(p.area_copa_m2) || 0).toFixed(1)} m²`;
+
     ol.appendChild(li);
   });
 }
 
+/* ========== RECORRIDO GUIADO ========== */
+
 let tourIndex = 0;
+
 function placeTourCard(rect) {
   const card = document.getElementById("tourCard");
+
   let top = rect ? rect.bottom + 12 : 100;
-  let left = rect ? Math.min(rect.left, window.innerWidth - 420) : 24;
+
+  let left = rect
+    ? Math.min(rect.left, window.innerWidth - 420)
+    : 24;
+
   if (left < 8) left = 8;
-  if (top + 160 > window.innerHeight) top = Math.max(8, (rect?.top || 120) - 160);
+
+  if (top + 160 > window.innerHeight) {
+    top = Math.max(
+      8,
+      (rect?.top || 120) - 160
+    );
+  }
+
   card.style.top = top + "px";
   card.style.left = left + "px";
 }
+
 function showTour(i) {
   const steps = t("tour");
+
   if (!Array.isArray(steps)) return;
-  tourIndex = Math.max(0, Math.min(i, steps.length - 1));
+
+  tourIndex = Math.max(
+    0,
+    Math.min(i, steps.length - 1)
+  );
+
   const step = steps[tourIndex];
+
   document.getElementById("tour").classList.remove("hidden");
-  document.getElementById("tourStep").textContent = `${tourIndex + 1} / ${steps.length}`;
-  document.getElementById("tourTitle").textContent = step.title;
-  document.getElementById("tourText").textContent = step.text;
-  document.getElementById("tourPrev").disabled = tourIndex === 0;
-  document.getElementById("tourNext").textContent = tourIndex === steps.length - 1 ? t("done") : t("next");
+
+  document.getElementById("tourStep").textContent =
+    `${tourIndex + 1} / ${steps.length}`;
+
+  document.getElementById("tourTitle").textContent =
+    step.title;
+
+  document.getElementById("tourText").textContent =
+    step.text;
+
+  document.getElementById("tourPrev").disabled =
+    tourIndex === 0;
+
+  document.getElementById("tourNext").textContent =
+    tourIndex === steps.length - 1
+      ? t("done")
+      : t("next");
+
   const spot = document.getElementById("tourSpot");
+
   let rect = null;
+
   if (step.el) {
-    const el = document.querySelector(`[data-tour="${step.el}"]`);
+    const el = document.querySelector(
+      `[data-tour="${step.el}"]`
+    );
+
     if (el) {
-      el.scrollIntoView({ block: "nearest" });
+      el.scrollIntoView({
+        block: "nearest"
+      });
+
       rect = el.getBoundingClientRect();
+
       spot.style.display = "block";
       spot.style.top = rect.top - 8 + "px";
       spot.style.left = rect.left - 8 + "px";
       spot.style.width = rect.width + 16 + "px";
       spot.style.height = rect.height + 16 + "px";
-    } else spot.style.display = "none";
-  } else spot.style.display = "none";
-  requestAnimationFrame(() => placeTourCard(rect || { top: 90, bottom: 90, left: 24 }));
+
+    } else {
+      spot.style.display = "none";
+    }
+
+  } else {
+    spot.style.display = "none";
+  }
+
+  requestAnimationFrame(() =>
+    placeTourCard(
+      rect || {
+        top: 90,
+        bottom: 90,
+        left: 24
+      }
+    )
+  );
 }
+
 function startTour() {
   showTour(0);
 }
+
 function hideTour() {
   document.getElementById("tour").classList.add("hidden");
+
   localStorage.setItem("sig_tour_done", "1");
 }
 
-/* Events */
-document.getElementById("tabLogin").onclick = () => switchAuthTab("login");
-document.getElementById("tabRegister").onclick = () => switchAuthTab("register");
+/* =========================================================
+   EVENTOS DE LA APLICACIÓN
+   ========================================================= */
+
+/* Pestañas de autenticación */
+
+document.getElementById("tabLogin").onclick = () =>
+  switchAuthTab("login");
+
+document.getElementById("tabRegister").onclick = () =>
+  switchAuthTab("register");
+
+/* Registro */
 
 document.getElementById("btnRegister").onclick = () => {
-  const name = document.getElementById("regName").value.trim();
-  const user = document.getElementById("regUser").value.trim().toLowerCase();
-  const pass = document.getElementById("regPass").value;
-  const pass2 = document.getElementById("regPass2").value;
-  if (!name || !user || !pass || !pass2) return showAuthMsg(t("err_empty"));
-  if (pass.length < 4) return showAuthMsg(t("err_short"));
-  if (pass !== pass2) return showAuthMsg(t("err_pass_match"));
+  const name =
+    document.getElementById("regName").value.trim();
+
+  const user =
+    document.getElementById("regUser").value.trim().toLowerCase();
+
+  const pass =
+    document.getElementById("regPass").value;
+
+  const pass2 =
+    document.getElementById("regPass2").value;
+
+  if (!name || !user || !pass || !pass2) {
+    return showAuthMsg(t("err_empty"));
+  }
+
+  if (pass.length < 4) {
+    return showAuthMsg(t("err_short"));
+  }
+
+  if (pass !== pass2) {
+    return showAuthMsg(t("err_pass_match"));
+  }
+
   const users = getUsers();
-  if (users.some((u) => u.user === user)) return showAuthMsg(t("err_exists"));
-  users.push({ user, name, pass, created: new Date().toISOString() });
+
+  if (users.some((u) => u.user === user)) {
+    return showAuthMsg(t("err_exists"));
+  }
+
+  users.push({
+    user,
+    name,
+    pass,
+    created: new Date().toISOString()
+  });
+
   saveUsers(users);
+
   showAuthMsg(t("ok_register"), true);
+
   switchAuthTab("login");
+
   document.getElementById("loginUser").value = user;
 };
 
+/* Inicio de sesión */
+
 document.getElementById("btnLogin").onclick = () => {
-  const user = document.getElementById("loginUser").value.trim().toLowerCase();
-  const pass = document.getElementById("loginPass").value;
-  if (!user || !pass) return showAuthMsg(t("err_empty"));
-  const found = getUsers().find((u) => u.user === user && u.pass === pass);
-  if (!found) return showAuthMsg(t("err_login"));
-  setSession({ user: found.user, name: found.name });
+  const user =
+    document.getElementById("loginUser").value.trim().toLowerCase();
+
+  const pass =
+    document.getElementById("loginPass").value;
+
+  if (!user || !pass) {
+    return showAuthMsg(t("err_empty"));
+  }
+
+  const found = getUsers().find(
+    (u) => u.user === user && u.pass === pass
+  );
+
+  if (!found) {
+    return showAuthMsg(t("err_login"));
+  }
+
+  setSession({
+    user: found.user,
+    name: found.name
+  });
+
   showApp(true);
-  if (!localStorage.getItem("sig_tour_done")) startTour();
+
+  if (!localStorage.getItem("sig_tour_done")) {
+    startTour();
+  }
 };
+
+/* Invitado */
 
 document.getElementById("btnGuest").onclick = () => {
-  setSession({ user: "guest", name: "Guest" });
+  setSession({
+    user: "guest",
+    name: "Guest"
+  });
+
   showApp(true);
 };
+
+/* Cerrar sesión */
+
 document.getElementById("btnLogout").onclick = () => {
   localStorage.removeItem("sig_user");
+
+  /*
+    Se desvincula el registro actual.
+    El historial guardado en PostgreSQL permanece.
+  */
+
+  historialActualId = null;
+
   showApp(false);
 };
+
+/* Enter para iniciar sesión */
+
 document.getElementById("loginPass").onkeydown = (e) => {
-  if (e.key === "Enter") document.getElementById("btnLogin").click();
+  if (e.key === "Enter") {
+    document.getElementById("btnLogin").click();
+  }
 };
 
-["langSelect", "langSelectGate", "langSelectPanel"].forEach((id) => {
-  document.getElementById(id)?.addEventListener("change", (e) => setLang(e.target.value));
+/* Idiomas */
+
+[
+  "langSelect",
+  "langSelectGate",
+  "langSelectPanel"
+].forEach((id) => {
+  document.getElementById(id)?.addEventListener(
+    "change",
+    (e) => setLang(e.target.value)
+  );
 });
 
+/* Mapa base */
+
 document.getElementById("basemapSelect").onchange = (e) => {
+  const nuevaCapa = basemaps[e.target.value];
+
+  if (!nuevaCapa) return;
+
   map.removeLayer(currentBasemap);
-  currentBasemap = basemaps[e.target.value].addTo(map);
+
+  currentBasemap = nuevaCapa.addTo(map);
 };
+
+/* Clic en el mapa */
 
 map.on("click", (e) => {
   centerLatLng = e.latlng;
-  document.getElementById("centerCoords").value = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
-  if (centerMarker) centerMarker.setLatLng(e.latlng);
-  else centerMarker = L.marker(e.latlng).addTo(map);
+
+  document.getElementById("centerCoords").value =
+    `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+
+  if (centerMarker) {
+    centerMarker.setLatLng(e.latlng);
+  } else {
+    centerMarker = L.marker(e.latlng).addTo(map);
+  }
+
+  mostrarConsultaTemperatura(e.latlng);
 });
 
-document.getElementById("btnBuffer").onclick = () => {
-  if (!centerLatLng) return alert(t("need_center"));
+/* =========================================================
+   BÚSQUEDA DE ÁRBOLES Y REGISTRO EN POSTGRESQL
+   ========================================================= */
+
+document.getElementById("btnBuffer").onclick = async () => {
+  if (!centerLatLng) {
+    return alert(t("need_center"));
+  }
+
   const r = radiusMeters();
-  if (!r) return alert(t("bad_radius"));
+
+  if (!r) {
+    return alert(t("bad_radius"));
+  }
+
+  /*
+    Se desvincula la búsqueda anterior.
+    Cada nueva búsqueda tendrá su propio registro.
+  */
+
+  historialActualId = null;
+
   bufferLayer.clearLayers();
-  L.circle(centerLatLng, { radius: r, color: "#e8590c", weight: 2, fillOpacity: 0.12 }).addTo(bufferLayer);
-  arbolesEnBuffer = featuresInBuffer(centerLatLng, r);
+
+  L.circle(centerLatLng, {
+    radius: r,
+    color: "#e8590c",
+    weight: 2,
+    fillOpacity: 0.12
+  }).addTo(bufferLayer);
+
+  arbolesEnBuffer =
+    featuresInBuffer(centerLatLng, r);
+
   idsARemover = new Set();
+
   renderTreeList();
+
   actualizarRanking();
+
   recalcularEscenario();
+
+  /*
+    Se guarda la búsqueda inicial en PostgreSQL.
+    Las modificaciones posteriores actualizan este registro.
+  */
+
+  await guardarNuevaBusquedaHistorial(r);
 };
+
+/* Seleccionar todos */
 
 document.getElementById("btnAll").onclick = () => {
-  arbolesEnBuffer.forEach((f, i) => idsARemover.add(treeId(f.properties || {}, i)));
+  arbolesEnBuffer.forEach((f, i) => {
+    idsARemover.add(
+      treeId(f.properties || {}, i)
+    );
+  });
+
   renderTreeList();
+
   recalcularEscenario();
 };
+
+/* Deseleccionar todos */
+
 document.getElementById("btnNone").onclick = () => {
   idsARemover.clear();
+
   renderTreeList();
+
   recalcularEscenario();
 };
-document.getElementById("chartType").onchange = () => recalcularEscenario();
+
+/* Tipo de gráfico */
+
+document.getElementById("chartType").onchange = () =>
+  recalcularEscenario();
+
+/* Limpiar análisis */
 
 document.getElementById("btnClear").onclick = () => {
+  /*
+    Se desvincula el registro actual.
+    No se elimina el historial de PostgreSQL.
+  */
+
+  historialActualId = null;
+
   bufferLayer.clearLayers();
   seleccionLayer.clearLayers();
+
   if (centerMarker) {
     map.removeLayer(centerMarker);
     centerMarker = null;
   }
+
   centerLatLng = null;
   arbolesEnBuffer = [];
   idsARemover.clear();
+
   document.getElementById("centerCoords").value = "";
+
   document.getElementById("statAntes").textContent = "—";
   document.getElementById("statDespues").textContent = "—";
   document.getElementById("statDelta").textContent = "Δ: —";
+
   document.getElementById("treeList").innerHTML = "";
   document.getElementById("rankingList").innerHTML = "";
+
   if (chartCopa) {
     chartCopa.destroy();
     chartCopa = null;
   }
 };
 
-document.getElementById("chkArboles").onchange = (e) => {
-  if (e.target.checked) arbolesLayer.addTo(map);
-  else map.removeLayer(arbolesLayer);
-};
-document.getElementById("chkBuffer").onchange = (e) => {
-  if (e.target.checked) bufferLayer.addTo(map);
-  else map.removeLayer(bufferLayer);
-};
+/* Mostrar / ocultar árboles */
 
-document.getElementById("chkLst").onchange = (e) => {
-  const info = document.getElementById("lstInfo");
+document.getElementById("chkArboles").onchange = (e) => {
   if (e.target.checked) {
-    if (lstLayer) {
-      map.removeLayer(lstLayer);
-      lstLayer = null;
-    }
-    lstLayer = L.imageOverlay(LST_PNG, LST_BOUNDS, {
-      opacity: 0.8,
-      interactive: false,
-      zIndex: 500
-    }).addTo(map);
-    lstLayer.bringToFront();
-    map.fitBounds(LST_BOUNDS, { padding: [20, 20] });
-    if (info) info.textContent = t("lst_on");
+    arbolesLayer.addTo(map);
   } else {
-    if (lstLayer) {
-      map.removeLayer(lstLayer);
-      lstLayer = null;
-    }
-    if (info) info.textContent = t("lst_off");
+    map.removeLayer(arbolesLayer);
   }
 };
 
+/* Mostrar / ocultar buffer */
+
+document.getElementById("chkBuffer").onchange = (e) => {
+  if (e.target.checked) {
+    bufferLayer.addTo(map);
+  } else {
+    map.removeLayer(bufferLayer);
+  }
+};
+
+/* =========================================================
+   ACTIVAR / DESACTIVAR CAPA TÉRMICA
+   ========================================================= */
+
+document.getElementById("chkLst").onchange = async (e) => {
+  const info = document.getElementById("lstInfo");
+  const legend = document.getElementById("lstLegend");
+
+  if (e.target.checked) {
+    try {
+      await cargarRasterLST();
+
+      if (lstLayer && !map.hasLayer(lstLayer)) {
+        lstLayer.addTo(map);
+      }
+
+      if (lstLayer) {
+        lstLayer.bringToFront();
+      }
+
+      legend.classList.remove("hidden");
+
+      info.textContent = t("lst_on");
+
+      map.fitBounds(lstBounds, {
+        padding: [20, 20]
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      e.target.checked = false;
+
+      legend.classList.add("hidden");
+
+      info.textContent =
+        `${t("lst_error")} ${error.message || ""}`;
+    }
+
+  } else {
+    if (lstLayer && map.hasLayer(lstLayer)) {
+      map.removeLayer(lstLayer);
+    }
+
+    legend.classList.add("hidden");
+
+    info.textContent = t("lst_off");
+
+    map.closePopup();
+  }
+};
+
+/* Google Street View */
+
 document.getElementById("btnStreet").onclick = () => {
-  if (!centerLatLng) return alert(t("need_center"));
+  if (!centerLatLng) {
+    return alert(t("need_center"));
+  }
+
   window.open(
     `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${centerLatLng.lat},${centerLatLng.lng}`,
     "_blank"
   );
 };
 
+/* =========================================================
+   EXPORTACIONES
+   ========================================================= */
+
 document.getElementById("btnExport").onclick = async () => {
-  const fmt = document.getElementById("exportFormat").value;
+  const fmt =
+    document.getElementById("exportFormat").value;
+
+  /* CSV */
+
   if (fmt === "csv") {
-    if (!arbolesEnBuffer.length) return alert(t("no_trees_export"));
-    const header = "id_arbol,nom_comun,area_copa_m2,a_talar";
+    if (!arbolesEnBuffer.length) {
+      return alert(t("no_trees_export"));
+    }
+
+    const header =
+      "id_arbol,nom_comun,area_copa_m2,a_talar";
+
     const rows = arbolesEnBuffer.map((f, i) => {
       const p = f.properties || {};
       const id = treeId(p, i);
-      const nom = String(fixText(p.nom_comun) || "").replaceAll('"', '""');
-      return `"${id}","${nom}","${p.area_copa_m2 ?? ""}","${idsARemover.has(id) ? "yes" : "no"}"`;
+
+      const nom = String(
+        fixText(p.nom_comun) || ""
+      ).replaceAll('"', '""');
+
+      return (
+        `"${id}","${nom}","${p.area_copa_m2 ?? ""}",` +
+        `"${idsARemover.has(id) ? "yes" : "no"}"`
+      );
     });
-    const blob = new Blob(["\uFEFF" + header + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+
+    const blob = new Blob(
+      [
+        "\uFEFF" + header + "\n" + rows.join("\n")
+      ],
+      {
+        type: "text/csv;charset=utf-8"
+      }
+    );
+
     const a = document.createElement("a");
+
     a.href = URL.createObjectURL(blob);
     a.download = "arboles_buffer.csv";
     a.click();
+
     URL.revokeObjectURL(a.href);
+
     return;
   }
+
+  /* GeoJSON */
+
   if (fmt === "geojson") {
-    if (!arbolesEnBuffer.length) return alert(t("no_trees_export"));
-    const blob = new Blob([JSON.stringify({ type: "FeatureCollection", features: arbolesEnBuffer }, null, 2)], {
-      type: "application/geo+json"
-    });
+    if (!arbolesEnBuffer.length) {
+      return alert(t("no_trees_export"));
+    }
+
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            type: "FeatureCollection",
+            features: arbolesEnBuffer
+          },
+          null,
+          2
+        )
+      ],
+      {
+        type: "application/geo+json"
+      }
+    );
+
     const a = document.createElement("a");
+
     a.href = URL.createObjectURL(blob);
     a.download = "arboles_buffer.geojson";
     a.click();
+
     URL.revokeObjectURL(a.href);
+
     return;
   }
+
+  /* PNG del gráfico */
+
   if (fmt === "png_chart") {
-    if (!chartCopa) return alert(t("need_chart"));
+    if (!chartCopa) {
+      return alert(t("need_chart"));
+    }
+
     const a = document.createElement("a");
-    a.href = chartCopa.toBase64Image("image/png", 1);
+
+    a.href = chartCopa.toBase64Image(
+      "image/png",
+      1
+    );
+
     a.download = "grafico_copa.png";
     a.click();
+
     return;
   }
+
+  /* PNG del mapa */
+
   if (fmt === "png_map") {
     try {
-      if (typeof html2canvas === "undefined") return alert("html2canvas no cargó");
-      const canvas = await html2canvas(document.getElementById("map"), {
-        useCORS: true,
-        allowTaint: true,
-        logging: false
-      });
+      if (typeof html2canvas === "undefined") {
+        return alert("html2canvas no cargó");
+      }
+
+      const canvas = await html2canvas(
+        document.getElementById("map"),
+        {
+          useCORS: true,
+          allowTaint: true,
+          logging: false
+        }
+      );
+
       const a = document.createElement("a");
+
       a.href = canvas.toDataURL("image/png");
       a.download = "mapa.png";
       a.click();
+
     } catch (err) {
-      alert("No se pudo capturar el mapa (CORS). Usa CSV o captura manual (Win+Shift+S).");
+      alert(
+        "No se pudo capturar el mapa (CORS). " +
+        "Usa CSV o captura manual (Win+Shift+S)."
+      );
+
       console.error(err);
     }
   }
 };
 
-document.getElementById("btnHelp").onclick = startTour;
-document.getElementById("tourSkip").onclick = hideTour;
-document.getElementById("tourPrev").onclick = () => showTour(tourIndex - 1);
+/* ========== RECORRIDO GUIADO ========== */
+
+document.getElementById("btnHelp").onclick =
+  startTour;
+
+document.getElementById("tourSkip").onclick =
+  hideTour;
+
+document.getElementById("tourPrev").onclick =
+  () => showTour(tourIndex - 1);
+
 document.getElementById("tourNext").onclick = () => {
   const steps = t("tour");
-  if (tourIndex >= steps.length - 1) hideTour();
-  else showTour(tourIndex + 1);
+
+  if (tourIndex >= steps.length - 1) {
+    hideTour();
+  } else {
+    showTour(tourIndex + 1);
+  }
 };
 
+/* =========================================================
+   INICIALIZACIÓN
+   ========================================================= */
+
 applyI18n();
+
 switchAuthTab("login");
+
 showApp(isLogged());
+
+/* ========== CARGA DE ÁRBOLES ========== */
 
 fetch("data/arboles_muestra.geojson")
   .then((r) => {
-    if (!r.ok) throw new Error("no geojson");
+    if (!r.ok) {
+      throw new Error(
+        "No se pudo cargar el GeoJSON de árboles."
+      );
+    }
+
     return r.json();
   })
+
   .then((g) => {
     arbolesData = g;
+
     L.geoJSON(g, {
       pointToLayer: (f, ll) =>
-        L.circleMarker(ll, { radius: 4, color: "#1f6b4a", fillColor: "#3f9b6a", fillOpacity: 0.85 }),
-      onEachFeature: (f, layer) => layer.bindPopup(popupHtml(f.properties || {}))
+        L.circleMarker(ll, {
+          radius: 4,
+          color: "#1f6b4a",
+          fillColor: "#3f9b6a",
+          fillOpacity: 0.85
+        }),
+
+      onEachFeature: (f, layer) =>
+        layer.bindPopup(
+          popupHtml(f.properties || {})
+        )
+
     }).addTo(arbolesLayer);
   })
-  .catch(() => console.info("Falta data/arboles_muestra.geojson"));
+
+  .catch((error) => {
+    console.error(
+      "Error cargando árboles:",
+      error
+    );
+
+    console.info(
+      "Verifica data/arboles_muestra.geojson"
+    );
+  });
