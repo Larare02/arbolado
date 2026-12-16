@@ -330,7 +330,7 @@ function switchAuthTab(mode) {
 }
 
 /* ========== Mapa + LST PNG (nombre real en GitHub: LST_ZA_.png) ========== */
-const LST_PNG = "data/temp_celsius.png";
+const LST_PNG = "data/LST_ZA_.png";
 const LST_BOUNDS = [
   [7.071087, -73.171462],
   [7.183160, -73.093539]
