@@ -39,18 +39,20 @@ app.get("/api/health", async (req, res) => {
     const resultado = await pool.query(`
       SELECT
         current_database() AS base_datos,
-        NOW() AS fecha
+        NOW() AS fecha,
+        current_user AS usuario
     `);
 
     res.json({
       ok: true,
       mensaje: "Conexión con PostgreSQL correcta",
       base_datos: resultado.rows[0].base_datos,
+      usuario: resultado.rows[0].usuario,
       fecha: resultado.rows[0].fecha
     });
 
   } catch (error) {
-    console.error("Error de conexión:", error.message);
+    console.error("Error de conexión:", error);
 
     res.status(500).json({
       ok: false,
@@ -60,7 +62,40 @@ app.get("/api/health", async (req, res) => {
 });
 
 // =========================================================
-// CONSULTAR LOS ÁRBOLES DE NEON COMO GEOJSON
+// COMPROBAR POSTGIS Y TRANSFORMACIÓN ESPACIAL
+// =========================================================
+
+app.get("/api/prueba-espacial", async (req, res) => {
+  try {
+    const resultado = await pool.query(`
+      SELECT
+        public.ST_SRID(geom) AS srid_origen,
+        public.ST_AsText(
+          public.ST_Transform(geom, 4326)
+        ) AS coordenadas
+      FROM arbolado.arboles
+      WHERE geom IS NOT NULL
+      LIMIT 1
+    `);
+
+    res.json({
+      ok: true,
+      mensaje: "Transformación espacial correcta",
+      prueba: resultado.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Error en prueba espacial:", error);
+
+    res.status(500).json({
+      ok: false,
+      error: error.message
+    });
+  }
+});
+
+// =========================================================
+// CONSULTAR LOS 30.120 ÁRBOLES DE NEON COMO GEOJSON
 // EPSG:9377 -> EPSG:4326
 // =========================================================
 
@@ -72,19 +107,16 @@ app.get("/api/arboles", async (req, res) => {
       SELECT
         json_build_object(
           'type', 'FeatureCollection',
-
           'features',
           COALESCE(
             json_agg(
               json_build_object(
                 'type', 'Feature',
-
                 'geometry',
-                ST_AsGeoJSON(
-                  ST_Transform(geom, 4326),
+                public.ST_AsGeoJSON(
+                  public.ST_Transform(geom, 4326),
                   6
                 )::json,
-
                 'properties',
                 json_build_object(
                   'id_arbol', id_arbol,
@@ -107,11 +139,9 @@ app.get("/api/arboles", async (req, res) => {
             '[]'::json
           )
         ) AS geojson
-
       FROM arbolado.arboles
-
       WHERE geom IS NOT NULL
-        AND NOT ST_IsEmpty(geom)
+        AND NOT public.ST_IsEmpty(geom)
     `;
 
     const resultado = await pool.query(consulta);
@@ -135,7 +165,7 @@ app.get("/api/arboles", async (req, res) => {
   } catch (error) {
     console.error(
       "Error consultando los árboles:",
-      error.message
+      error
     );
 
     res.status(500).json({
@@ -338,7 +368,8 @@ app.listen(PORT, () => {
   console.log(" CANOPY IMPACT - SERVIDOR ACTIVO");
   console.log("------------------------------------");
   console.log(`Puerto: ${PORT}`);
-  console.log(`Estado: /api/health`);
-  console.log(`Árboles: /api/arboles`);
-  console.log(`Historial: /api/historial`);
+  console.log("Estado: /api/health");
+  console.log("Prueba espacial: /api/prueba-espacial");
+  console.log("Árboles: /api/arboles");
+  console.log("Historial: /api/historial");
 });
