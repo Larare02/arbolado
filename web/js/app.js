@@ -545,7 +545,7 @@ const seleccionLayer = L.layerGroup().addTo(map);
 
 /* ========== VARIABLES DEL RASTER TÉRMICO ========== */
 
-const LST_TIFF = "data/temp_celsius.tif";
+const LST_TIFF = "data/temp_celsius_nuevo.tif";
 
 let lstLayer = null;
 let lstImage = null;
