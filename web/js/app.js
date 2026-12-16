@@ -2427,3 +2427,279 @@ async function cargarArbolesDesdeNeon() {
 // =========================================================
 
 cargarArbolesDesdeNeon();
+
+
+/* =========================================================
+   CANOPY IMPACT - SELECCIÓN ESPACIAL DE TALA
+   Herramientas: individual, línea y polígono.
+   Integra la selección con el análisis antes/después existente.
+   No elimina ni modifica registros de Neon.
+========================================================= */
+
+(function iniciarSeleccionEspacialTala() {
+
+  if (typeof L === "undefined" || !L.Control.Draw) {
+    console.error("No se cargó Leaflet Draw. Revisa la conexión a internet.");
+    return;
+  }
+
+  if (typeof turf === "undefined") {
+    console.error("No se cargó Turf.js. Revisa la conexión a internet.");
+    return;
+  }
+
+  const DISTANCIA_LINEA_METROS = 20;
+
+  // Capa independiente para conservar los dibujos del usuario.
+  const dibujosEscenarioTala = new L.FeatureGroup();
+  dibujosEscenarioTala.addTo(map);
+
+  // Evita registrar dos veces los eventos de cada árbol.
+  const arbolesConEventoTala = new WeakSet();
+
+  // Herramientas: polígono y línea.
+  const controlDibujoTala = new L.Control.Draw({
+    position: "topleft",
+
+    draw: {
+      polygon: {
+        allowIntersection: false,
+        showArea: true,
+        shapeOptions: {
+          color: "#e53935",
+          weight: 3,
+          fillColor: "#e53935",
+          fillOpacity: 0.12
+        }
+      },
+
+      polyline: {
+        shapeOptions: {
+          color: "#ff9800",
+          weight: 4
+        }
+      },
+
+      rectangle: false,
+      circle: false,
+      circlemarker: false,
+      marker: false
+    },
+
+    edit: {
+      featureGroup: dibujosEscenarioTala,
+      edit: false,
+      remove: true
+    }
+  });
+
+  map.addControl(controlDibujoTala);
+
+  // Mensaje informativo en el mapa.
+  const infoTala = L.control({ position: "bottomleft" });
+
+  infoTala.onAdd = function () {
+    const div = L.DomUtil.create("div", "canopy-draw-info");
+
+    div.innerHTML =
+      "<strong>Simulación de tala</strong><br>" +
+      "Clic: árbol individual<br>" +
+      "Línea: árboles a 20 m<br>" +
+      "Polígono: árboles dentro del área";
+
+    return div;
+  };
+
+  infoTala.addTo(map);
+
+  // Actualizar la lista, estadísticas y gráfico existentes.
+  function actualizarAnalisisTala() {
+    renderTreeList();
+    actualizarRanking();
+    recalcularEscenario();
+  }
+
+  // Activar clic individual sobre los árboles.
+  function activarClicIndividualEnCapa(capa) {
+    if (!capa || typeof capa.eachLayer !== "function") return;
+
+    capa.eachLayer((layer) => {
+
+      // Las capas GeoJSON contienen subcapas.
+      if (typeof layer.eachLayer === "function") {
+        activarClicIndividualEnCapa(layer);
+        return;
+      }
+
+      if (
+        !layer.feature ||
+        !layer.feature.properties ||
+        !layer.feature.geometry ||
+        layer.feature.geometry.type !== "Point"
+      ) {
+        return;
+      }
+
+      if (arbolesConEventoTala.has(layer)) return;
+
+      arbolesConEventoTala.add(layer);
+
+      layer.on("click", (evento) => {
+        L.DomEvent.stopPropagation(evento);
+
+        const feature = layer.feature;
+        const propiedades = feature.properties || {};
+        const id = treeId(propiedades, 0);
+
+        const indiceExistente = arbolesEnBuffer.findIndex(
+          (f, i) => treeId(f.properties || {}, i) === id
+        );
+
+        // Si ya estaba en el escenario, se retira de él.
+        if (indiceExistente >= 0) {
+          arbolesEnBuffer.splice(indiceExistente, 1);
+          idsARemover.delete(id);
+        } else {
+          // Si no estaba, se incorpora como árbol a talar.
+          arbolesEnBuffer.push(feature);
+          idsARemover.add(id);
+        }
+
+        // El escenario individual no debe actualizar un
+        // registro de historial anterior de otro análisis.
+        historialActualId = null;
+
+        actualizarAnalisisTala();
+      });
+    });
+  }
+
+  // Buscar árboles dentro de un polígono o próximos a una línea.
+  function seleccionarPorGeometria(geometria) {
+
+    if (!arbolesData || !Array.isArray(arbolesData.features)) {
+      alert("Los árboles todavía no han terminado de cargar.");
+      return;
+    }
+
+    const seleccion = [];
+
+    arbolesData.features.forEach((feature) => {
+
+      if (
+        !feature.geometry ||
+        feature.geometry.type !== "Point"
+      ) {
+        return;
+      }
+
+      const punto = turf.point(feature.geometry.coordinates);
+
+      let incluido = false;
+
+      if (geometria.geometry.type === "Polygon") {
+        incluido = turf.booleanPointInPolygon(punto, geometria);
+      }
+
+      if (geometria.geometry.type === "LineString") {
+        const distancia = turf.pointToLineDistance(
+          punto,
+          geometria,
+          { units: "meters" }
+        );
+
+        incluido = distancia <= DISTANCIA_LINEA_METROS;
+      }
+
+      if (incluido) {
+        seleccion.push(feature);
+      }
+    });
+
+    // El escenario pasa a contener únicamente los árboles
+    // seleccionados por el dibujo recién realizado.
+    arbolesEnBuffer = seleccion;
+
+    // Todos los árboles del área o corredor quedan marcados
+    // como remoción simulada.
+    idsARemover = new Set(
+      seleccion.map((feature, i) =>
+        treeId(feature.properties || {}, i)
+      )
+    );
+
+    // No sobrescribir un historial anterior.
+    historialActualId = null;
+
+    actualizarAnalisisTala();
+
+    const tipo =
+      geometria.geometry.type === "Polygon"
+        ? "polígono"
+        : "línea";
+
+    alert(
+      "Selección por " + tipo + " completada.\n\n" +
+      "Árboles encontrados: " + seleccion.length + "\n" +
+      "Árboles incluidos en la tala simulada: " + seleccion.length +
+      (geometria.geometry.type === "LineString"
+        ? "\nDistancia de selección: " + DISTANCIA_LINEA_METROS + " metros a cada lado."
+        : "")
+    );
+
+    console.log("Simulación espacial de tala:", {
+      geometria: tipo,
+      arboles_seleccionados: seleccion.length,
+      distancia_linea_m: DISTANCIA_LINEA_METROS
+    });
+  }
+
+  // Al terminar un dibujo, analizar los árboles seleccionados.
+  map.on(L.Draw.Event.CREATED, (evento) => {
+
+    const dibujo = evento.layer;
+
+    dibujosEscenarioTala.addLayer(dibujo);
+
+    const geojson = dibujo.toGeoJSON();
+
+    seleccionarPorGeometria(geojson);
+  });
+
+  // Detectar cuando Neon termine de cargar los árboles.
+  // La consulta ya está iniciada por el código original.
+  const esperarCargaArboles = setInterval(() => {
+
+    if (
+      arbolesData &&
+      Array.isArray(arbolesData.features) &&
+      arbolesData.features.length > 0
+    ) {
+
+      activarClicIndividualEnCapa(arbolesLayer);
+
+      clearInterval(esperarCargaArboles);
+
+      console.log(
+        "Selección individual, línea y polígono activadas."
+      );
+    }
+
+  }, 500);
+
+  // Limpiar también los dibujos cuando se limpia el análisis.
+  const botonLimpiar = document.getElementById("btnClear");
+
+  if (botonLimpiar) {
+    botonLimpiar.addEventListener("click", () => {
+      dibujosEscenarioTala.clearLayers();
+    });
+  }
+
+  // Permitir que el sistema de depuración consulte el módulo.
+  window.canopySeleccionTala = {
+    distanciaLineaMetros: DISTANCIA_LINEA_METROS,
+    limpiarDibujos: () => dibujosEscenarioTala.clearLayers()
+  };
+
+})();

@@ -7,7 +7,9 @@
   <title>Canopy Impact · SIG Arbolado</title>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
   <link rel="stylesheet" href="./css/style.css" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
@@ -26,16 +28,7 @@
       height: 13px;
       border-radius: 8px;
       margin: 9px 0 5px;
-      background: linear-gradient(
-        to right,
-        #313695,
-        #4575b4,
-        #74add1,
-        #abd9a3,
-        #fee090,
-        #f46d43,
-        #a50026
-      );
+      background: linear-gradient(to right, #313695, #4575b4, #74add1, #abd9a3, #fee090, #f46d43, #a50026);
     }
 
     .lst-legend-values {
@@ -60,6 +53,17 @@
     .lst-popup strong {
       color: #b45309;
       font-size: 17px;
+    }
+
+    .canopy-draw-info {
+      background: #142333;
+      color: #ffffff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font: 12px "DM Sans", sans-serif;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      margin-top: 8px;
+      max-width: 230px;
     }
   </style>
 </head>
@@ -327,6 +331,9 @@
 
   <!-- LIBRERIAS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
@@ -334,7 +341,7 @@
   <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
 
-  <!-- APLICACIÓN LOCAL: NO CARGAR DESDE GITHUB -->
+  <!-- APLICACIÓN LOCAL -->
   <script src="./js/app.js"></script>
 </body>
 </html>
