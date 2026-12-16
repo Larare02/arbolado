@@ -572,7 +572,7 @@ let chartCopa = null;
    CONEXIÓN CON BACKEND Y POSTGRESQL
    ========================================================= */
 
-const API_HISTORIAL = "http://localhost:3000/api";
+const API_HISTORIAL = "https://canopy-impact-api.onrender.com/api";
 
 let historialActualId = null;
 
